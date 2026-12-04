@@ -1,0 +1,19 @@
+# engine and C++ build output
+Engine/conquest
+Engine/starter_bots/cpp/bot
+*.o
+
+# match output
+.cq/
+logs/
+replay.json
+results.json
+
+__pycache__/
+*.pyc
+
+# packaged submissions
+dist/
+
+# debug flag for mybot (echo commands to stderr)
+.log_commands

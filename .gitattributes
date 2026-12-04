@@ -1,0 +1,4 @@
+# keep Unix line endings: the engine runs bots on Linux (a CRLF in bot.cmd breaks "python3 bot.py")
+* text=auto eol=lf
+*.vsix binary
+*.whl binary

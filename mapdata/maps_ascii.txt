@@ -1,0 +1,1383 @@
+===== m01  2 players  36x24  seed 11 =====
+. . x . . . . . . ~ ~ ~ . , . x x ~ O O O O x O o o o , . . # x o o o o 
+@ . . . . . . , . . . , # o o O o ~ o O O O o O o o o , ~ # # # o o o o 
+. . . . . . , . . . . # # # O o O o o o O o o o o o o , ~ ~ # , o o o o 
+x . . . . . . . . . x # # o o x o # o o , o o o x o , . . . . . , , , . 
+. , . . . . . . . . . # # o o ~ # # # . . , o o # # ~ . . . , . . . . . 
+. . . . . . . . . . x . # # # ~ # # # # . o o O o o ~ , . . . . . x . . 
+. . . . . . A . . . . ~ ~ # # # . . . # # ~ o O o o ~ . . . . . x . . . 
+. . . . . . . . , , , ~ . # # # o o o , # # o o x o . . . . . . . . . . 
+. . . . . . . o o o o , . # # # O O O O # # # o o , , . . . # # # # # # 
+. o o o . . . , o O o o . , # # O O O O O # # o o o o , . # # # # # # # 
+o o o o , . , , o o o x o o @ O O x O O O O o o o o ~ o , . # # # # # # 
+o o o o o . , , o ~ O o o o O O O O O O O O o o o O ~ o , . . # # # # o 
+o # # # # . . , o ~ O o o o O O O O O O O O o o o O ~ o , , . o o o o o 
+# # # # # # . , o ~ o o o o O O O O x O O @ o o x o o o , , . , o o o o 
+# # # # # # # . , o o o o # # O O O O O # # , . o o O o , . . . o o o . 
+# # # # # # . . . , , o o # # # O O O O # # # . , o o o o . . . . . . . 
+. . . . . . . . . . o x o o # # , o o o # # # . ~ , , , . . . . . . . . 
+. . . x . . . . . ~ o o O o ~ # # . . . # # # ~ ~ . . . . B . . . . . . 
+. . x . . . . . , ~ o o O o o . # # # # ~ # # # . x . . . . . . . . . . 
+. . . . . , . . . ~ # # o o , . . # # # ~ o o # # . . . . . . . . . , . 
+. , , , . . . . . , o x o o o , o o # o x o o # # x . . . . . . . . . x 
+o o o o , # ~ ~ , o o o o o o O o o o O o O # # # . . . . , . . . . . . 
+o o o o # # # ~ , o o o O o O O O o ~ o O o o # , . . . , . . . . . . @ 
+o o o o x # . . , o o o O x O O O O ~ x x . , . ~ ~ ~ . . . . . . x . . 
+total ore 32590   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m02  2 players  36x24  seed 36 =====
+. . . . . . . . , . x . . . . , # # # # # # # . o ~ ~ O O O O O O x . . 
+. . . . ~ . . . . . . . . . # # # # # # # # # # o o x O O O O O O o . . 
+. . . ~ ~ . . . . . . . . # # # # # # # # # # # . o O O O O O O O o ~ ~ 
+. . , . , . . . . . . . . # # # # # # # # # # # . . o o O O O O O o o ~ 
+. . . x . . . . . . . . # # # . ~ ~ . . . . # # # . o o O x O O o o @ . 
+. , . ~ # # . . A . , # # # . . ~ . , . . , , # # # # o x O o o o o , . 
+. . . # # # . . . , o o # # . . . . . , o o o # # # # # . o o o o ~ . . 
+. . # # # # # . . , o o x , . , o o o x O O O # # # # # # . , , ~ ~ ~ . 
+. # # # # # # # # # o o o , o o O O O O O x x # # # # # # # . . . . . . 
+. # # # # # # # # # # # # ~ ~ O O O O O ~ ~ ~ # # # # # # # . . . . . . 
+~ # # # # # # # # # # # # # @ ~ O O O O O O o # # # # # # # ~ ~ ~ # # . 
+~ # # # # # # # # # # # . o O ~ ~ O O O ~ O o , # # # # # # . . . # # . 
+. # # . . . # # # # # # , o O ~ O O O ~ ~ O o . # # # # # # # # # # # ~ 
+. # # ~ ~ ~ # # # # # # # o O O O O O O ~ @ # # # # # # # # # # # # # ~ 
+. . . . . . # # # # # # # ~ ~ ~ O O O O O ~ ~ # # # # # # # # # # # # . 
+. . . . . . # # # # # # # x x O O O O O o o , o o o # # # # # # # # # . 
+. ~ ~ ~ , , . # # # # # # O O O x o o o , . , x o o , . . # # # # # . . 
+. . ~ o o o o . # # # # # o o o , . . . . . # # o o , . . . # # # . . . 
+. , o o o o O x o # # # # , , . . , . ~ . . # # # , . B . . # # ~ . , . 
+. @ o o O O x O o o . # # # . . . . ~ ~ . # # # . . . . . . . . x . . . 
+~ o o O O O O O o o . . # # # # # # # # # # # . . . . . . . . , . , . . 
+~ ~ o O O O O O O O o . # # # # # # # # # # # . . . . . . . . ~ ~ . . . 
+. . o O O O O O O x o o # # # # # # # # # # . . . . . . . . . ~ . . . . 
+. . x O O O O O O ~ ~ o . # # # # # # # , . . . . x . , . . . . . . . . 
+total ore 32094   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m03  2 players  40x24  seed 173 =====
+. . . . . . , o O O ~ ~ ~ O O O o o , . . . . . . ~ . . x . , o o o o o , . . . 
+. . . . . . , o o ~ ~ ~ O O O o o o , # # . . . ~ ~ ~ . . . , o o o o o , . . . 
+. . . . . . # # O O ~ ~ O # # o o , # # # # . . . ~ . . . . . o o o o o # # # . 
+~ ~ . . . . . , # # O o # # # o o , # # # # . . # . . , . . . . , , , # # # # . 
+~ . . . . . . . , # # # # # # , , . x # # . . # # # . . . . . . . . . # # # , . 
+x . . . . . A . . , # # # # # . , o , . . . . # # # x . . . . . . . . # # . @ . 
+. . . . . . . . . . . . . . . o o o o x @ . x . # # . . . . . . . o o o . . . , 
+. . . . , . . . . , , , . x , o o O O O x x . . # . . . . . . . o o o x o . . . 
+. . . . . . . . , o o o # # # x O O O O O O o . . x . , o o ~ ~ o o o O o o . . 
+. . . . . . . . , o o o o # # O O O O O ~ O O o . # # o x o o , ~ o O o # o . . 
+. . . . . , . . , o O O O # # O O O ~ O ~ O O O , # # # o ~ ~ ~ ~ ~ o # # # , . 
+. . . . o o , . o o O O o # # o O ~ ~ ~ ~ ~ O O o # # # o O o o ~ o o o # # . . 
+. . # # o o o ~ o o O o # # # o O O ~ ~ ~ ~ ~ O o # # o O O o o . , o o . . . . 
+. , # # # o ~ ~ ~ ~ ~ o # # # , O O O ~ O ~ O O O # # O O O o , . . , . . . . . 
+. . o # o O o ~ , o o x o # # . o O O ~ O O O O O # # o o o o , . . . . . . . . 
+. . o o O o o o ~ ~ o o , . x . . o O O O O O O x # # # o o o , . . . . . . . . 
+. . . o x o o o . . . . . . . # . . x x O O O o o , x . , , , . . . . , . . . . 
+, . . . o o o . . . . . . . # # . x . @ x o o o o . . . . . . . . . . . . . . . 
+. @ . # # . . . . . . . . x # # # . . . . , o , . # # # # # , . . B . . . . . x 
+. , # # # . . . . . . . . . # # # . . # # x . , , # # # # # # , . . . . . . . ~ 
+. # # # # , , , . . . . , . . # . . # # # # , o o # # # o O # # , . . . . . ~ ~ 
+. # # # o o o o o . . . . . ~ . . . # # # # , o o # # O ~ ~ O O # # . . . . . . 
+. . . , o o o o o , . . . ~ ~ ~ . . . # # , o o o O O O ~ ~ ~ o o , . . . . . . 
+. . . , o o o o o , . x . . ~ . . . . . . , o o O O O ~ ~ ~ O O o , . . . . . . 
+total ore 36968   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m04  2 players  24x40  seed 68 =====
+. . . . ~ . . . . . . . x x . . . . , . . . . . 
+. . . # # # # . . . . , . . . o o o . . . . . . 
+. . # # # # # # ~ . x # # . o o o O o x . . . . 
+. # # # # # # . . . . # # # o o O O @ . . . . . 
+. . # . . . . . . . . . . . o O O O O o . . . . 
+. . . . . . . . . , . . . . o O O O O O , . o o 
+. . . . . . . . . . . . . , o O O O O O o o o O 
+~ ~ . . . . A . . . . . . , o o O O O o o O O O 
+. . , , , , , . . . . . . , o o o ~ ~ ~ O O O O 
+. , , o o o o , , , , . , , o o o O ~ O x O O O 
+, , # o o o o o o o o # . , x O O O O O O o o x 
+, # # # o o o o x o o # # # # # O ~ O O O o o o 
+, o # # O o o o ~ o o , # # # # # ~ ~ O O x o o 
+, o o o o ~ o o ~ x o x # # # # # ~ o O o o ~ ~ 
+, o o o ~ ~ o o , . ~ . # # # # # # O o o , , ~ 
+. , , o o o o o @ , ~ o o # # # # # o o o , . . 
+. . , , , , , . o o ~ O O O # # # o o o , . . . 
+. # # # . . . , o x O O O O # # # , , , . . . . 
+, # # # # . . o O O O O O O # # , . . . . ~ . . 
+, . # # # . . # # O O O O O O # o . . . # ~ . . 
+. . ~ # . . . o # O O O O O O # # . . # # # . , 
+. . ~ . . . . , # # O O O O O O o . . # # # # , 
+. . . . , , , # # # O O O O x o , . . . # # # . 
+. . . , o o o # # # O O O ~ o o . , , , , , . . 
+. . , o o o # # # # # o o ~ , @ o o o o o , , . 
+~ , , o o O # # # # # # . ~ . , o o ~ ~ o o o , 
+~ ~ o o O o ~ # # # # # x o x ~ o o ~ o o o o , 
+o o x O O ~ ~ # # # # # , o o ~ o o o O # # o , 
+o o o O O O ~ O # # # # # o o x o o o o # # # , 
+x o o O O O O O O x , . # o o o o o o o o # , , 
+O O O x O ~ O o o o , , . , , , , o o o o , , . 
+O O O O ~ ~ ~ o o o , . . . . . . , , , , , . . 
+O O O o o O O O o o , . . . . . . B . . . . ~ ~ 
+O o o o O O O O O o , . . . . . . . . . . . . . 
+o o . , O O O O O o . . . . , . . . . . . . . . 
+. . . . o O O O O o . . . . . . . . . . . # . . 
+. . . . . @ O O o o # # # . . . . # # # # # # . 
+. . . . x o O o o o . # # x . ~ # # # # # # . . 
+. . . . . . o o o . . . , . . . . # # # # . . . 
+. . . . . , . . . . x x . . . . . . . ~ . . . . 
+total ore 41070   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m05  2 players  24x40  seed 213 =====
+~ . . , o o O o O O O O o o , . . . . ~ ~ ~ . . 
+~ ~ . o o o o O O O ~ O o o o . . . . . ~ . . . 
+~ . . , o # # o O ~ ~ O o , ~ ~ . . . . . . . . 
+. . , , # # # o o O o o o , . . # # # . . . . . 
+. . . . , # # o o o o , ~ . . # # # # # # . . . 
+, . . . . , , , , , . ~ ~ . . . # # # # # # . . 
+. . . . . . . . . . # # ~ x x , . # # # # # # . 
+. . . . . A . . , # # # # o , ~ ~ # # # # # # # 
+, x . . . . . , o o # # o o o ~ , # # # # # # # 
+. . . . . . . , o o O o o o o o , # # # # # # # 
+o o o . . # # , o o o o o o o o , # # # # # # . 
+o o o o . . . . o o o o o o o o # # # . . . @ . 
+O x o o . . . . , , o o o o o # # # # . , o , . 
+O O x o . . x . . o , o o , # # # # . , o o o , 
+o o o . . , . . . . , , , , # # # # ~ O O o x , 
+. . . . . . . . . , o o o , # , o o ~ O O O o , 
+. . @ . . . # # # o O O O ~ # o O O O O O O o , 
+. . , o o x # # # O O O ~ ~ ~ x O O O x O O o , 
+. , o o o # # # # x O O O O O # # # O ~ ~ O o , 
+, o o O O # # # # O O O O O x # # # # O ~ O O , 
+, O O ~ O # # # # x O O O O O # # # # O O o o , 
+, o O ~ ~ O # # # O O O O O x # # # # o o o , . 
+, o O O x O O O x ~ ~ ~ O O O # # # x o o , . . 
+, o O O O O O O o # ~ O O O o # # # . . . @ . . 
+, o O O O ~ o o , # , o o o , . . . . . . . . . 
+, x o O O ~ # # # # , , , , . . . . , . . o o o 
+, o o o , . # # # # , o o , o . . x . . o x O O 
+. , o , . # # # # o o o o o , , . . . . o o x O 
+. @ . . . # # # o o o o o o o o . . . . o o o o 
+. # # # # # # , o o o o o o o o , # # . . o o o 
+# # # # # # # , o o o o o O o o , . . . . . . . 
+# # # # # # # , ~ o o o # # o o , . . . . . x , 
+# # # # # # # ~ ~ , o # # # # , . . B . . . . . 
+. # # # # # # . , x x ~ # # . . . . . . . . . . 
+. . # # # # # # . . . ~ ~ . , , , , , . . . . , 
+. . . # # # # # # . . ~ , o o o o # # , . . . . 
+. . . . . # # # . . , o o o O o o # # # , , . . 
+. . . . . . . . ~ ~ , o O ~ ~ O o # # o , . . ~ 
+. . . ~ . . . . . o o o O ~ O O O o o o o . ~ ~ 
+. . ~ ~ ~ . . . . , o o O O O O o O o o , . . ~ 
+total ore 40396   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m06  2 players  40x24  seed 129 =====
+. , . . . . . x . ~ . . . . x . . . . . . # # . . . . . ~ ~ . . . o o o . , . . 
+. . . # # . . . . . # . . . . . . . . . # # # # . x x x . . # # o o o o o . . . 
+~ ~ . # # . . . . # # # . . . . . . . . # # # # . . , , , # # # # O O O o , . x 
+~ ~ , , . . . . . # # # . . . . # . , . . # # ~ ~ ~ o x o o # # # # O O o o . . 
+O o o o , . A . , , # # . . . # # # ~ ~ . . . . , o o @ o o o # # # O O O , . . 
+O O x O o , . , o o o # . . . . # # # . . . . . , o o o O O O O O O @ O o . . . 
+O O O O o , . o o o o , . . . . # # # . . . . . , o o o o O O O O O O o , , . . 
+O O O O O o , # # o o , . . . . # # # o o , ~ ~ , # # # x o o O o o x o . . , . 
+O O O O o o # # # # , x . . . . # # # O O O o ~ # # # # # o o o o o , , . . . . 
+O ~ O O o # # # # . . x o o . , o # O O O x O o # # # # # o x # # # # o o o . . 
+O ~ ~ O O # # # # . o o o o o o O O O O O ~ O O , # # # o o x # # # # # o ~ o . 
+O ~ O O # # # # # x o o o o o o O O ~ O ~ ~ O O x o o o o o . # # # # # ~ ~ x x 
+x x ~ ~ # # # # # . o o o o o x O O ~ ~ O ~ O O o o o o o o x # # # # # O O ~ O 
+. o ~ o # # # # # x o o # # # , O O ~ O O O O O o o o o o o . # # # # O O ~ ~ O 
+. . o o o # # # # x o # # # # # o O x O O O # o , . o o x . . # # # # o O O ~ O 
+. . . . , , o o o o o # # # # # ~ o O O O # # # . . . . x , # # # # o o O O O O 
+. , . . o x o o O o o x # # # , ~ ~ , o o # # # . . . . , o o # # , o O O O O O 
+. . , , o O O O O O O o o o o , . . . . . # # # . . . . , o o o o . , o O O O O 
+. . . o O @ O O O O O O o o o , . . . . . # # # . . . . # o o o , . , o O x O O 
+. . , O O O # # # o o o @ o o , . . . . ~ ~ # # # . . . # # , , . B . , o o o O 
+. . o o O O # # # # o o x o ~ ~ ~ # # . . , . # . . . . # # # . . . . . , , ~ ~ 
+x . , o O O O # # # # , , , . . # # # # . . . . . . . . # # # . . . . # # . ~ ~ 
+. . . o o o o o # # . . x x x . # # # # . . . . . . . . . # . . . . . # # . . . 
+. . , . o o o . . . ~ ~ . . . . . # # . . . . . . x . . . . ~ . x . . . . . , . 
+total ore 41810   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m07  2 players  40x24  seed 50 =====
+. x , , o , . . . x . . . . . . # # # . . . . . . . . . o . o o o O O o o , . . 
+. x o o o o o . . . . . x . # # # # # # . . . x , . # # . o o o O O O O o x . . 
+. , o o o x o , . . . . . # # # # # # # # # . . # # # # # x o o O # # O o , . . 
+. o o o o o # # . . . . # # # # # # # # # # # # # # # # # , ~ ~ O # # O o . x . 
+. , # # # # # , . . . . # # # # # # # # # # # # # # # # # # ~ O # # x O o @ . . 
+. # # # # # # . . A . . . # # . . . # # # # # # # # # # # # x o # # o o o o . . 
+. . # # # # # . . . , o o o o , . . . # # # # # # # # # # # , o # # # o o o . . 
+. . # # # # # . , , o O O O O o , , o o # # # ~ # # # # # . x . # # # o o . ~ . 
+, . . # # # . , , o O O O O x O o o O O # # O ~ ~ # # # . . , # # # # o . . ~ . 
+. . . # # # . . , o O O O O O O O O O O O # O O ~ O # o o , # # # # . . . . . . 
+. . . x # # # . , o # # O O @ O O O O O O O O O O O O O O o # # # # . . . ~ ~ . 
+. ~ ~ . # # # # # # # O O O O O O O O O O O O O O O O O O O # # # # # . . ~ ~ ~ 
+~ ~ ~ . . # # # # # O O O O O O O O O O O O O O O O O O O # # # # # # # . ~ ~ . 
+. ~ ~ . . . # # # # o O O O O O O O O O O O O O O @ O O # # o , . # # # x . . . 
+. . . . . . # # # # , o o # O ~ O O # O O O O O O O O O O O o , . . # # # . . . 
+. ~ . . o # # # # , . . # # # ~ ~ O # # O O o o O x O O O O o , , . # # # . . , 
+. ~ . o o # # # . x . # # # # # ~ # # # o o , , o O O O O o , , . # # # # # . . 
+. . o o o # # # o , # # # # # # # # # # # . . . , o o o o , . . . # # # # # . . 
+. . o o o o # # o x # # # # # # # # # # # # . . . # # . . . B . . # # # # # # . 
+. . @ o O x # # O ~ # # # # # # # # # # # # # # # # # # . . . . , # # # # # , . 
+. x . o O # # O ~ ~ , # # # # # # # # # # # # # # # # # . . . . # # o o o o o . 
+. . , o O # # O o o x # # # # # . . # # # # # # # # # . . . . . , o x o o o , . 
+. . x o O O O O o o o . # # . , x . . . # # # # # # . x . . . . . o o o o o x . 
+. . , o o O O o o o . o . . . . . . . . . # # # . . . . . . x . . . , o , , x . 
+total ore 42542   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m08  2 players  24x40  seed 152 =====
+x . . . x , . , . . . . . . . . . . . . . o o o 
+. . # # # # # # . . . . . . . , o , . . o o O o 
+. . # # # # # # # # # # # . , x o o , . o o o O 
+, . # # # # # # # # # # # # o @ o o o . , o O o 
+. . . # # # # # # # # # # # # o o o , . . o o o 
+. . . # # # # # # # # # # # # , o , . . . . o o 
+. ~ . # # . . . # # # # # # # # , ~ ~ ~ . . . . 
+~ ~ . # . , . . . . # # # # # # # . ~ . . , . . 
+. ~ # # . . A . . # # # # # # # # . x . . # # . 
+. # # # . . . . . . # # # # # # . . . # # # # # 
+. # # # # . . . # # # # # # # . . # # # # # # # 
+. # # # # # , o o o # # # # . . # # # # # # # . 
+x # # # # # o o o o # # # . . . # # # # # # # . 
+. # # # # # # o o O o o x . . . # # # # # # # . 
+. x # # # # # o o o o o . . . . # # # # # # # o 
+. . , o o O o o O o o o o x . . . # # # # # # O 
+. , o o o O O @ O O O ~ O O o . . , # # # # # O 
+, o o O O O O ~ O O O ~ ~ O O x o x o # # # # O 
+, o o o O O x ~ ~ O O ~ ~ ~ O O O O o o # # # o 
+x o O O o O O ~ O O O O O O O O O O o O O # o , 
+, o # O O o O O O O O O O O O O ~ O O o O O o x 
+o # # # o o O O O O ~ ~ ~ O O ~ ~ x O O o o o , 
+O # # # # o x o x O O ~ ~ O O O ~ O O O O o o , 
+O # # # # # , . . o O O ~ O O O @ O O o o o , . 
+O # # # # # # . . . x o o o o O o o O o o , . . 
+o # # # # # # # . . . . o o o o o # # # # # x . 
+. # # # # # # # . . . x o o O o o # # # # # # . 
+. # # # # # # # . . . # # # o o o o # # # # # x 
+. # # # # # # # . . # # # # o o o , # # # # # . 
+# # # # # # # . . # # # # # # # . . . # # # # . 
+# # # # # . . . # # # # # # . . . . . . # # # . 
+. # # . . x . # # # # # # # # . . B . . # # ~ . 
+. . , . . ~ . # # # # # # # . . . . , . # . ~ ~ 
+. . . . ~ ~ ~ , # # # # # # # # . . . # # . ~ . 
+o o . . . . , o , # # # # # # # # # # # # . . . 
+o o o . . , o o o # # # # # # # # # # # # . . . 
+o O o , . o o o @ o # # # # # # # # # # # # . , 
+O o o o . , o o x , . # # # # # # # # # # # . . 
+o O o o . . , o , . . . . . . . # # # # # # . . 
+o o o . . . . . . . . . . . . . , . , x . . . x 
+total ore 35718   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m09  2 players  32x32  seed 25 =====
+. . . . . . # # , . . ~ @ . . . . . o o o . . ~ ~ ~ . . . . . . 
+. . . # # # # # . . ~ ~ ~ . . . . o o o o o . . ~ . ~ . . . . . 
+. . . # # # # . . . . ~ ~ . . . , x O O x @ o . . , ~ ~ , , , , 
+. . , . . . . . . . . . . x ~ . o o O O O o o . . x , , o o o o 
+. . . . . . . . . . . . . . . . o o O O o o o . x , , o o o x o 
+. ~ x . . . . A . , , , . . . . . o o o x O o , . # # o o o o o 
+. ~ . . . . . . , o o o , . . . . . o o o o o x , # # # o o o o 
+. . . . . . . . , o o o o , , , , . . . o o O o # # # # o o o o 
+x . . . . . . . , , o o o o x , , , , o x o o o # # # # o o o o 
+. . . . . , , o , o o o o x o # x o o o o o o # # # # , o ~ ~ ~ 
+. . . # # o o o o o o o o o o # # O x o o o # # # # # , , ~ ~ , 
+. . . # # # o o o o o o o O O # # # # # # # # # # # # . ~ ~ ~ . 
+. , o # # # # o O o ~ o o O O # # # # # # # # # # # # ~ . . . . 
+, o o O # # # O O ~ ~ ~ O O O O O # # # # # # # # # . ~ ~ . . . 
+, o o O O # ~ O o O ~ O O O O O O O O x , . , , o , , . . . . . 
+, o o o o o o O o o o o O O O O x O O O o , o o o o o , , , x . 
+. x , , , o o o o o , o O O O x O O O O o o o o O o o o o o o , 
+. . . . . , , o , , . , x O O O O O O O O ~ O o O ~ # O O o o , 
+. . . ~ ~ . # # # # # # # # # O O O O O ~ ~ ~ O O # # # O o o , 
+. . . . ~ # # # # # # # # # # # # O O o o ~ o O o # # # # o , . 
+. ~ ~ ~ . # # # # # # # # # # # # O O o o o o o o o # # # . . . 
+, ~ ~ , , # # # # # o o o x O # # o o o o o o o o o o # # . . . 
+~ ~ ~ o , # # # # o o o o o o x # o x o o o o , o , , . . . . . 
+o o o o # # # # o o o x o , , , , x o o o o , , . . . . . . . x 
+o o o o # # # # o O o o . . . , , , , o o o o , . . . . . . . . 
+o o o o # # # , x o o o o o . . . . . , o o o , . . . . . . ~ . 
+o o o o o # # . , o O x o o o . . . . . , , , . B . . . . x ~ . 
+o x o o o , , x . o o o O O o o . . . . . . . . . . . . . . . . 
+o o o o , , x . . o o O O O o o . ~ x . . . . . . . . . . , . . 
+, , , , ~ ~ , . . o @ x O O x , . . . ~ ~ . . . . # # # # . . . 
+. . . . . ~ . ~ . . o o o o o . . . . ~ ~ ~ . . # # # # # . . . 
+. . . . . . ~ ~ ~ . . o o o . . . . . @ ~ . . , # # . . . . . . 
+total ore 38034   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m10  2 players  32x32  seed 44 =====
+, . . . . . . . . . . . . . # # o o o O o o o , . , o ~ ~ o o o 
+. . . . . . . , x . . . # # # # # o O O O o o x . , o ~ o O O o 
+. . . . . . , . . . x . # # # # # o O O o o o , , , # o @ O o o 
+. . . . . . . # . . . . # # # # # # o o O O O , , , # o o o o o 
+. . . . . . . . # . . . . , # # # # # # O O O o , , o o o o o o 
+. . . . . A . . . . . . . . . . # # # # O O ~ ~ o , o o o , , o 
+. . . . . . . . . . , . . o o o . # # # # O O O O x o o , , . , 
+. . # # . . , . , , , . o o O o o x # # o x O O o o o o o , . . 
+. # # # . . . , o o o , O # O O o . . o o O O O o o o o ~ , . . 
+. # # # # . . , ~ ~ ~ ~ O # O O O o . . o o O o o o o ~ ~ ~ . . 
+. # # # # o . , x ~ o o o O O O o o . . . , , o x o o o ~ , . . 
+. ~ # # # o o . , # , , o O O O O o . . . ~ , , o # # # # x . x 
+. o # # O ~ ~ ~ # # . . o @ # O O O o . ~ ~ x , , # # # # # . . 
+. o # # O ~ ~ # # # # # o O O O O O O o # # # . . . . . ~ . . x 
+. o o o O ~ o o # # # # O O O O O O O # # # # . . . ~ . ~ . . . 
+. . o o o ~ o . . # # # # O O O x O O # # # ~ . . . ~ ~ o x , . 
+. , x o ~ ~ . . . ~ # # # O O x O O O # # # # . . o ~ o o o . . 
+. . . ~ . ~ . . . # # # # O O O O O O O # # # # o o ~ O o o o . 
+x . . ~ . . . . . # # # o O O O O O O o # # # # # ~ ~ O # # o . 
+. . # # # # # , , x ~ ~ . o O O O # @ o . . # # ~ ~ ~ O # # o . 
+x . x # # # # o , , ~ . . . o O O O O o , , # , . o o # # # ~ . 
+. . , ~ o o o x o , , . . . o o O O O o o o ~ x , . o # # # # . 
+. . ~ ~ ~ o o o o O o o . . o O O O # O ~ ~ ~ ~ , . . # # # # . 
+. . , ~ o o o o O O O o o . . o O O # O , o o o , . . . # # # . 
+. . , o o o o o O O x o # # x o o O o o . , , , . , . . # # . . 
+, . , , o o x O O O O # # # # . o o o . . , . . . . . . . . . . 
+o , , o o o , o ~ ~ O O # # # # . . . . . . . . . . B . . . . . 
+o o o o o o , , o O O O # # # # # # , . . . . # . . . . . . . . 
+o o o o o # , , , O O O o o # # # # # # . . . . # . . . . . . . 
+o o O @ o # , , , o o o O O o # # # # # . x . . . , . . . . . . 
+o O O o ~ o , . x o o O O O o # # # # # . . . x , . . . . . . . 
+o o o ~ ~ o , . , o o o O o o o # # . . . . . . . . . . . . . , 
+total ore 43166   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m11  2 players  32x32  seed 128 =====
+o o O x O o o o . . . . . . # # o o ~ o . . . . . x . . . . ~ ~ 
+o o O O O O o o . # # # # # # # # O O o o . . . . . . . . , . . 
+o o o O O o o # # # # # # # # # # o O o o . . . . . . . . . . . 
+, o o # # # # # . # # # # # # # # O o o , . . . . # . . . . . . 
+@ , # # # , . . . . . # # # # # # # ~ o . . . . # # # . , , , @ 
+. . # # . . . . . . # # # # # # # # ~ . . . . . ~ ~ . ~ o o o o 
+. # # # . . A . . , # # # # # # # . x , . . . . . ~ ~ ~ ~ o O O 
+. # # # . . . . , o # # # # # # . x , , . x , , , , o o o O O O 
+. # # . . . . . , o # # # # . . . . . ~ ~ , , , o , o o o O O O 
+. . . . . . . . , o o # # # . . . . . ~ , x o o o o o o o O O O 
+. . o o o . . . . , , # # . ~ . . . . . , o o o o o # # o , o o 
+. o o o o o . . . . . . . , ~ o o ~ ~ # # # o o o o # # , ~ ~ . 
+o o O o O O ~ . # . , . o o ~ O O ~ # # # # o o o o # # x . ~ . 
+o o O O O ~ ~ # # . . , o ~ ~ ~ x x O # # o o o O O o , , . . . 
+o x O o O ~ o # # . . o O O ~ O O O O O , , o x O O o , . . . . 
+. o o x o ~ o o # # . o ~ O O O O O O ~ o . o O O O ~ o o o . . 
+. . o o o ~ O O O o . o ~ O O O O O O ~ o . # # o o ~ o x o o . 
+. . . . , o O O x o , , O O O O O ~ O O o . . # # o ~ O o O x o 
+. . . , , o O O o o o # # O x x ~ ~ ~ o , . . # # ~ ~ O O O o o 
+. ~ . x # # o o o o # # # # ~ O O ~ o o . , . # . ~ O O o O o o 
+. ~ ~ , # # o o o o # # # ~ ~ o o ~ , . . . . . . . o o o o o . 
+o o , o # # o o o o o , . . . . . ~ . # # , , . . . . o o o . . 
+O O O o o o o o o o x , ~ . . . . . # # # o o , . . . . . . . . 
+O O O o o o , o , , , ~ ~ . . . . . # # # # o , . . . . . # # . 
+O O O o o o , , , , x . , , x . # # # # # # o , . . . . # # # . 
+O O o ~ ~ ~ ~ . . . . . , x . # # # # # # # , . . B . . # # # . 
+o o o o ~ . ~ ~ . . . . . ~ # # # # # # # # . . . . . . # # . . 
+@ , , , . # # # . . . . o ~ # # # # # # # . . . . . , # # # , @ 
+. . . . . . # . . . . , o o O # # # # # # # # . # # # # # o o , 
+. . . . . . . . . . . o o O o # # # # # # # # # # o o O O o o o 
+. . , . . . . . . . . o o O O # # # # # # # # . o o O O O O o o 
+~ ~ . . . . x . . . . . o ~ o o # # . . . . . . o o o O x O o o 
+total ore 37806   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m12  2 players  32x32  seed 94 =====
+. . . . x . . # # . . . . o O O o o . . # # # # # . . . . . . @ 
+~ . . . . , # # # # # . . o o o x , . # # # # # # # # # # . x . 
+~ . . . . . . # # # # # # . o o o , # # # # # # # # # # # . . . 
+. . ~ . . . . # # # # # # # , o o o # # # # # . . . # # # . . . 
+. ~ ~ . . . . # # # # # # # o o o ~ o # # # # . . . . . . . . . 
+~ ~ . . . . . . # # # # # # # o ~ ~ O O O o # # # . . . . . . . 
+. . . . . . . . o o o O O # # O O ~ O ~ ~ O # # # # . , . . . . 
+~ . . . . . A . , o o O o o O x O O x O O O o # # # . . . . . . 
+~ ~ . . . . . . . o o x O o o O O O O O O x O , # # . . . . . . 
+~ . , . . . . . . , o x o , o O O O x O O O O O , , . . . o o o 
+. # # , . . . . . , o o o , , O O ~ O O O O O O x o , . o o O o 
+# # # # # # # x . , o o o o o O O ~ O O O O O O o o o , o O O o 
+. # # # # # # # x . , , o o O O O O O O ~ ~ O x o o o , o o O o 
+. # # # # # # x . . # , o O O O O # O ~ ~ ~ o o o o o , . o o o 
+. . # # # . , , o , # # @ O x O O O # O O o o O # o x , . . . . 
+. , , . . , o o o o # # O O O x O O O O O o x o o o o , . . . . 
+. . . . , o o o o x o O O O O O x O O O # # o o o o , . . , , . 
+. . . . , x o # O o o O O # O O O x O @ # # , o , , . # # # . . 
+o o o . , o o o o o ~ ~ ~ O # O O O O o , # . . x # # # # # # . 
+o O o o , o o o x O ~ ~ O O O O O O o o , , . x # # # # # # # . 
+o O O o , o o o O O O O O O ~ O O o o o o o , . x # # # # # # # 
+o O o o . , o x O O O O O O ~ O O , , o o o , . . . . . , # # . 
+o o o . . . , , O O O O O x O O O o , o x o , . . . . . . , . ~ 
+. . . . . . # # , O x O O O O O O o o O x o o . . . . . . . ~ ~ 
+. . . . . . # # # o O O O x O O x O o o O o o , . B . . . . . ~ 
+. . . . , . # # # # O ~ ~ O ~ O O # # O O o o o . . . . . . . . 
+. . . . . . . # # # o O O O ~ ~ o # # # # # # # . . . . . . ~ ~ 
+. . . . . . . . . # # # # o ~ o o o # # # # # # # . . . . ~ ~ . 
+. . . # # # . . . # # # # # o o o , # # # # # # # . . . . ~ . . 
+. . . # # # # # # # # # # # , o o o . # # # # # # . . . . . . ~ 
+. x . # # # # # # # # # # . , x o o o . . # # # # # , . . . . ~ 
+@ . . . . . . # # # # # . . o o O O o . . . . # # . . x . . . . 
+total ore 47092   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m13  2 players  32x32  seed 34 =====
+. . . . . . . ~ . . . . . . ~ . , o o o o o , . . . o o ~ ~ ~ o 
+. . x . . . . ~ . . . . . ~ ~ , o o o # # o o @ . . , o x # # o 
+. . . # # x . . x . . . . , . , o o O # # o o , . . x o # # # # 
+. . . # # # . . . . . . . . # # o o O O o o o , . . . # # # # # 
+, , . # # . . . . . . . . . # # O o o O O o o , . x # # # # # x 
+x o , . , . . . . . . . . . # # o @ o x O O o , . . # # # # # . 
+o # # # . . A . , . . . . . # # , o o O O o o . . , # # # # # , 
+# # # # . . . . . . . . . ~ . # . o o o O o o , . . # # # # . . 
+# # # # # . . . . . , , , ~ x . . , o o o o o , . . . . . . . . 
+# # # # # # # . . , o o o o . . . x o o o o o o . . . . ~ ~ . . 
+# # # # # # # . . , o O O o o . . . , o o o o . . . . . ~ . . . 
+# # # # # # , , . ~ O O O O O o o , . , , # # # # . . . . . . . 
+# # # # # o o o # ~ ~ O O O O O O O o . # # # # # # , , , ~ . . 
+o # # ~ O o o o # # # # # O O O O O O o # # # # # # o o o ~ ~ . 
+o o ~ ~ x O O # # # # # # O O O O O O x # # # # # # o o o o , . 
+o o o ~ o O # # # # # # O O O O O O O O # # # # # # O O o ~ ~ ~ 
+~ ~ ~ o O O # # # # # # O O O O O O O O # # # # # # O o ~ o o o 
+. , o o o o # # # # # # x O O O O O O # # # # # # O O x ~ ~ o o 
+. ~ ~ o o o # # # # # # o O O O O O O # # # # # o o o O ~ # # o 
+. . ~ , , , # # # # # # . o O O O O O O O ~ ~ # o o o # # # # # 
+. . . . . . . # # # # , , . , o o O O O O O ~ . , , # # # # # # 
+. . . ~ . . . . . o o o o , . . . o o O O o , . . # # # # # # # 
+. . ~ ~ . . . . o o o o o o x . . . o o o o , . . # # # # # # # 
+. . . . . . . . , o o o o o , . . x ~ , , , . . . . . # # # # # 
+. . # # # # . . , o o O o o o . # . ~ . . . . . . . . . # # # # 
+, # # # # # , . . o o O O o o , # # . . . . . , . B . . # # # o 
+. # # # # # . . , o O O x o @ o # # . . . . . . . . . , . , o x 
+x # # # # # x . , o o O O o o O # # . . . . . . . . . # # . , , 
+# # # # # . . . , o o o O O o o # # . . . . . . . . # # # . . . 
+# # # # o x . . , o o # # O o o , . , . . . . x . . x # # . . . 
+o # # x o , . . @ o o # # o o o , ~ ~ . . . . . ~ . . . . x . . 
+o ~ ~ ~ o o . . . , o o o o o , . ~ . . . . . . ~ . . . . . . . 
+total ore 34792   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m14  2 players  32x32  seed 165 =====
+. . . . . . . . , o o o o O O o O o o x , # # # # . ~ . . o o o 
+. x . . . . . . , o x ~ O O O O O O o o , # # # # # ~ , , o o o 
+. . . . . . . . , o o ~ ~ O O o O O o o o . , # # o o o O O O O 
+. . . . . . . . . o o o @ O o o O O o o , , o o O o O O O O O ~ 
+. . x . . . . . . . , , # # # # # # o o x , o o x o O O O O O ~ 
+@ . . . . . . . . . . # # # # # # # # , . ~ o o o o O O # # o ~ 
+. , . . . . A . . # # # # # # # # # # # ~ ~ ~ o o o o O # # # x 
+. . . . . . . . . # # # # # # # # # # # # ~ , # o o x o # # # # 
+. . x # # . . . , o o # # # # o # # # # . . , # # # # # # # # # 
+. . # # # # # . , o o # # # o o o # # , . . . # # # # # # # # # 
+. # # # # # # # # o o # # o ~ o o ~ o , . . . # # # # # # # # # 
+. # # # . # # # # , , # # o O O ~ ~ , . # # # # # # # # # # # # 
+. # # . . . # # # . . # # # O O O ~ O # # # # # # # # # # # # # 
+. . . . . . # # . . . , # # O O O O O O # # # # # # # # # # # # 
+. x . . . # # # . . . o O O O O O O O O O # # # # # # # # # # # 
+. # . . # # # # . . , o O x O O O O O O O o . # # # # # # # # # 
+# # # # # # # # # . o O O O O O O O x O o , . . # # # # . . # . 
+# # # # # # # # # # # O O O O O O O O O o . . . # # # . . . x . 
+# # # # # # # # # # # # O O O O O O # # , . . . # # . . . . . . 
+# # # # # # # # # # # # # O ~ O O O # # # . . # # # . . . # # . 
+# # # # # # # # # # # # . , ~ ~ O O o # # , , # # # # . # # # . 
+# # # # # # # # # . . . , o ~ o o ~ o # # o o # # # # # # # # . 
+# # # # # # # # # . . . , # # o o o # # # o o , . # # # # # . . 
+# # # # # # # # # , . . # # # # o # # # # o o , . . . # # x . . 
+# # # # o x o o # , ~ # # # # # # # # # # # # . . . . . . . . . 
+x # # # O o o o o ~ ~ ~ # # # # # # # # # # # . . B . . . . , . 
+~ o # # O O o o o o ~ . , # # # # # # # # . . . . . . . . . . @ 
+~ O O O O O o x o o , x o o # # # # # # , , . . . . . . . x . . 
+~ O O O O O o O o o , , o o O O o o O @ o o o . . . . . . . . . 
+O O O O o o o # # , . o o o O O o O O ~ ~ o o , . . . . . . . . 
+o o o , , ~ # # # # # , o o O O O O O O ~ x o , . . . . . . x . 
+o o o . . ~ . # # # # , x o o O o O O o o o o , . . . . . . . . 
+total ore 36018   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m15  2 players  28x40  seed 16 =====
+. . . , . . . . . @ . . . . . . . . . . . . . . ~ . . . 
+. . x . . . . . . . x ~ . . . . # . . . , . . . ~ . . . 
+. . . . . x . . . . ~ ~ ~ . . # # . . . . . x . . . . . 
+. . . . . . . . . . . ~ ~ . # # # # . . . . . . . . . . 
+x , , , . . . . . . . . ~ # # # # # # . . . . x . . . . 
+o o o o , , . . . # # # # # # # # # # . . . . . . . . . 
+o o o o o , A . , # # # # O o o # # # . ~ ~ ~ . . . . . 
+O O o o o , . , o # # # O O O o o o , . . . . . . . . . 
+o o O o o , . , o O # O o O o o o o . . . . ~ . . . . . 
+O O o o o , # , o o O O o o o o , . ~ . . x ~ ~ , . . . 
+o o o o o , . # , o o o o , . . , . # # . . ~ ~ ~ . x , 
+o o o o , . . # # . , , # . . # # # # # # , . . . . . . 
+, , , ~ # . # # # # . . # . . # # # # # # # # # . . . x 
+. . . # # # . # # # o , , . . , , o o o # # # # . . . . 
+, . # # # . . , # # o o o , . , o o o o o o o , . . . . 
+. . # # # . x o o o o x O O o o o # # o o o o , . . . . 
+. . # # # . , o o o O O O O O O O # # # o O x , . . . . 
+. x , . . , o o o O O O O O O O O # # O O O o o . . . . 
+. ~ . x o o O O O O O O O O O O O O O O O O o o , . . @ 
+. ~ . , o o O O O O O O O O O O O O O O O O O o , . x . 
+. x . , o O O O O O O O O O O O O O O O O O o o , . ~ . 
+@ . . , o o O O O O O O O O O O O O O O O O o o x . ~ . 
+. . . . o o O O O # # O O O O O O O O o o o , . . , x . 
+. . . . , x O o # # # O O O O O O O o o o , . # # # . . 
+. . . . , o o o o # # o o o O O x o o o o x . # # # . . 
+. . . . , o o o o o o o , . , o o o # # , . . # # # . , 
+. . . . # # # # o o o , , . . , , o # # # . # # # . . . 
+x . . . # # # # # # # # # . . # . . # # # # . # ~ , , , 
+. . . . . . , # # # # # # . . # , , . # # . . , o o o o 
+, x . ~ ~ ~ . . # # . , . . , o o o o , # . , o o o o o 
+. . . , ~ ~ x . . ~ . , o o o o O O o o , # , o o o O O 
+. . . . . ~ . . . . o o o o O o O # O o , . , o o O o o 
+. . . . . . . . . , o o o O O O # # # o , . , o o o O O 
+. . . . . ~ ~ ~ . # # # o o O # # # # , . B , o o o o o 
+. . . . . . . . . # # # # # # # # # # . . . , , o o o o 
+. . . . x . . . . # # # # # # ~ . . . . . . . . , , , x 
+. . . . . . . . . . # # # # . ~ ~ . . . . . . . . . . . 
+. . . . . x . . . . . # # . . ~ ~ ~ . . . . x . . . . . 
+. . . ~ . . . , . . . # . . . . ~ x . . . . . . . x . . 
+. . . ~ . . . . . . . . . . . . . . @ . . . . . , . . . 
+total ore 42326   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m16  2 players  28x40  seed 42 =====
+. . . . . . , o o x o o , . # # . . . o o o o , . . . . 
+. # # # # , o o O O o # # # # # # . . , o # o o ~ ~ ~ . 
+# # # # # # o x O O # # # # # # # . . . # # # # # # . . 
+# # # # # # # O O x # # # # # # # # . . # # # # # # # . 
+. # # # # # o ~ o o # # # # o # # # . . . # # # # # . . 
+. . . , . , o o o # # # # O o o # # # . . # # # # . . , 
+. . . . . . , o # # # # # # o o # # # # # # # # . . . . 
+. . . . . . . , o # # # # # O x o # # # # # # # # . . . 
+. . . . A . . , o o # # # # O O O # # # # # # # # # x . 
+. . . . . , , O O O O O # O O O o # # # # # # # # # # . 
+. . . . , o o O O ~ ~ O # O O o o o # # # # # # # # # . 
+, , , , o o o O O ~ O x o O O O o o # # # # . . . # # . 
+o o o o o o O O O O O O o O O o o o x ~ ~ ~ . . . . . . 
+o x o o o o o o O O ~ ~ o ~ ~ o o o o o ~ , . . . . . , 
+o o o o o o o o o O O o , ~ , @ o o o o , # # . . . . . 
+o ~ o o o o o o o o o o o o o o , x , , # # # . . . . @ 
+~ ~ ~ x o o x o o o o o O O O O o ~ ~ # # # # # . . . . 
+o o o o , , , , , o o O O O O O O o # # # # # # # # x . 
+o # # # . . # # . o O O O O O O O O # # # # # # # # # . 
+, # # # # # # # # o O O O O O O O O # # # # # # # # # . 
+. # # # # # # # # # O O O O O O O O o # # # # # # # # , 
+. # # # # # # # # # O O O O O O O O o . # # . . # # # o 
+. x # # # # # # # # o O O O O O O o o , , , , , o o o o 
+. . . . # # # # # ~ ~ o O O O O o o o o o x o o x ~ ~ ~ 
+@ . . . . # # # , , x , o o o o o o o o o o o o o o ~ o 
+. . . . . # # , o o o o @ , ~ , o O O o o o o o o o o o 
+, . . . . . , ~ o o o o o ~ ~ o ~ ~ O O o o o o o o x o 
+. . . . . . ~ ~ ~ x o o o O O o O O O O O O o o o o o o 
+. # # . . . # # # # o o O O O o x O ~ O O o o o , , , , 
+. # # # # # # # # # o o o O O # O ~ ~ O O o o , . . . . 
+. # # # # # # # # # # o O O O # O O O O O , , . . . . . 
+. x # # # # # # # # # O O O # # # # o o , . . B . . . . 
+. . . # # # # # # # # o x O # # # # # o , . . . . . . . 
+. . . . # # # # # # # # o o # # # # # # o , . . . . . . 
+, . . # # # # . . # # # o o O # # # # o o o , . , . . . 
+. . # # # # # . . . # # # o # # # # o o ~ o # # # # # . 
+. # # # # # # # . . # # # # # # # # x O O # # # # # # # 
+. . # # # # # # . . . # # # # # # # O O x o # # # # # # 
+. ~ ~ ~ o o # o , . . # # # # # # o O O o o , # # # # . 
+. . . . , o o o o . . . # # . , o o x o o , . . . . . . 
+total ore 44436   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m17  2 players  44x28  seed 132 =====
+. . . . . . . . . . . # # . o o o . . x . . . . . . . . . . . . . . . . . . . ~ . . . . 
+. . , . . . . . # # # # # # o o O o , , , . . x . x . . . . . . . . x . . . ~ ~ . . . . 
+. ~ . . . . . # # # # # # # O O O O O o , , . . . . . . . . . . . . . . . . . ~ . . . . 
+@ ~ ~ ~ ~ . # # . . . # # # O O O O O o # o , . . . . . . . . . . . . , , . . . . . . . 
+. ~ . ~ , # # . . . . . # o O O O O O o o , ~ . . . . . . . . # # . . . . . . . . . . . 
+. . o ~ o o # . . A . . , o O O O O o # # ~ ~ ~ # # . . . . . # # # . . . . . . . . . . 
+. , o ~ o o o o . . . , o o O O O o O # O o ~ . # # . . . . . # # # # . . , . x . . . . 
+. o o o o o o o . . , , o o O O o O O O O o , . # # . . . . . # # # # # . . . . . . . . 
+~ ~ o o o o o , . # , o O O ~ O O O O O O o . # # # . , . . . . # # # @ . . . . # . . . 
+~ , o ~ ~ ~ o . . . , # o O ~ ~ O O O x O o o # # # # # . . . . . . . . . . # # # # # . 
+o o o o o o o . . , , o O O O O o o o O O O O # # # # # # . . ~ . . , . . . . # # # # . 
+o o o o O o o o . . x , o ~ ~ ~ o o o O O O O # # # # # # # x ~ ~ . . . . o o , . . . . 
+o o o O O o o O , ~ , # # # ~ o o o O O x O O O # # # # . . . . ~ . . . o o o o o , , , 
+o o O O O O o o ~ ~ . # # # ~ , , o # O O O O O O # # . x # # # ~ . . , o x o O O o o ~ 
+~ o o O O o x o , . . ~ # # # x . # # O O O O O O # o , , ~ # # # . ~ ~ o o O O O O o o 
+, , , o o o o o . . . ~ . . . . # # # # O O O x O O o o o ~ # # # , ~ , O o o O O o o o 
+. . . . , o o . . . . ~ ~ x # # # # # # # O O O O o o o ~ ~ ~ o , x . . o o o O o o o o 
+. # # # # . . . . , . . ~ . . # # # # # # O O O O o o o O O O O o , , . . o o o o o o o 
+. # # # # # . . . . . . . . . . # # # # # o o O x O O O ~ ~ O o # , . . . o ~ ~ ~ o , ~ 
+. . . # . . . . @ # # # . . . . , . # # # . o O O O O O O ~ O O o , # . , o o o o o ~ ~ 
+. . . . . . . . # # # # # . . . . . # # . , o O O O O o O O o o , , . . o o o o o o o . 
+. . . . x . , . . # # # # . . . . . # # . ~ o O # O o O O O o o , . . . o o o o ~ o , . 
+. . . . . . . . . . # # # . . . . . # # ~ ~ ~ # # o O O O O o , . . B . . # o o ~ o . . 
+. . . . . . . . . . . # # . . . . . . . . ~ , o o O O O O O o # . . . . . # # , ~ . ~ . 
+. . . . . . . , , . . . . . . . . . . . . , o # o O O O O O # # # . . . # # . ~ ~ ~ ~ @ 
+. . . . ~ . . . . . . . . . . . . . . . . . , , o O O O O O # # # # # # # . . . . . ~ . 
+. . . . ~ ~ . . . x . . . . . . . . x . x . . , , , o O o o # # # # # # . . . . . , . . 
+. . . . ~ . . . . . . . . . . . . . . . . . . . x . . o o o . # # . . . . . . . . . . . 
+total ore 41290   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m18  2 players  44x28  seed 127 =====
+. . . . . . . . . . . . , o ~ ~ ~ o o o O ~ ~ o O O O O ~ ~ ~ o o o o o o o . . . . . . 
+. . . . . . . . . , . . , o x ~ O o o o o o ~ O O O O ~ ~ ~ ~ ~ ~ o o o O o x . . . ~ . 
+. . x . # . . . . . . # # o o o o o # # # o o O O O O ~ ~ ~ O o o o o o o # , . . ~ ~ . 
+. . # # # . . . . . # # # # o o o # # # # x o O O x O O O O o o ~ o o # # # # . . ~ ~ ~ 
+. # # # . . . . . . # # # # # # # # # # # # o o O O O x O O o ~ ~ o o # # # # # . ~ ~ . 
+. # # # . . . A . . # # # # # # # # # # # # # # O O o O O @ , , . . # # # # # # # # ~ . 
+. # # # # . . . . o , # # # # # # # # # # # # # # # # # o . . . . . # # # # # # # # . . 
+. # # # # # . . , o o # # # # # # # # # # # # # # # # # # . . . . # # # # # # # # # . x 
+. x # # # # . . , o o o # # # # # # . # # # # # # # # # # # . . . # # # # # # # # # , . 
+. @ . . . . . . , o o o , # # # # . ~ ~ # # # # # # # # # . . . . # # # # # # # # ~ O o 
+o , , . . . . . . , , , . . . . . . , o # # # # # # # # . . . x . # # # # # # # O ~ O O 
+o o o , . . . . . . . . . ~ . . . , o O O ~ ~ ~ O # # # . . . . . . # # # # # ~ O O O O 
+o o o o o . . . . . . . ~ ~ . . . o O O O O O O O O # # # . . . . . . # # # , ~ ~ O O O 
+o O O O x . . . . . . # # . , . . o O O O O O O O O o # . . , # # x . . . . . ~ O O O O 
+O O O O ~ . . . . . x # # , . . # o O O O O O O O O o . . , . # # . . . . . . x O O O o 
+O O O ~ ~ , # # # . . . . . . # # # O O O O O O O O o . . . ~ ~ . . . . . . . o o o o o 
+O O O O ~ # # # # # . . . . . . # # # O ~ ~ ~ O O o , . . . ~ . . . . . . . . . , o o o 
+O O ~ O # # # # # # # . x . . . # # # # # # # # o , . . . . . . , , , . . . . . . , , o 
+o O ~ # # # # # # # # . . . . # # # # # # # # # ~ ~ . # # # # , o o o , . . . . . . @ . 
+. , # # # # # # # # # . . . # # # # # # # # # # # . # # # # # # o o o , . . # # # # x . 
+x . # # # # # # # # # . . . . # # # # # # # # # # # # # # # # # # o o , . . # # # # # . 
+. . # # # # # # # # . . . . . o # # # # # # # # # # # # # # # # # , o . . . . # # # # . 
+. ~ # # # # # # # # . . , , @ O O o O O # # # # # # # # # # # # # # . . B . . . # # # . 
+. ~ ~ . # # # # # o o ~ ~ o O O x O O O o o # # # # # # # # # # # # . . . . . . # # # . 
+~ ~ ~ . . # # # # o o ~ o o O O O O x O O o x # # # # o o o # # # # . . . . . # # # . . 
+. ~ ~ . . , # o o o o o o O ~ ~ ~ O O O O o o # # # o o o o o # # . . . . . . # . x . . 
+. ~ . . . x o O o o o ~ ~ ~ ~ ~ ~ O O O O ~ o o o o o O ~ x o , . . , . . . . . . . . . 
+. . . . . . o o o o o o o ~ ~ ~ O O O O o ~ ~ O o o o ~ ~ ~ o , . . . . . . . . . . . . 
+total ore 41386   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m19  2 players  48x32  seed 82 =====
+x . . ~ ~ . . . . . @ . , x ~ ~ ~ . . . . . . , o o o o o , . . . . x . . . . , o o o o o o ~ ~ 
+. . . # # . . # . . , . . . ~ ~ . . . . . . , o o o o o o o , . . . . . # # . , o o o o o o ~ , 
+. @ # # # # # # # . . . . . # # # . . . . x , o ~ o O o o o , . . . . # # # # # o o o o o ~ ~ ~ 
+~ # # # # . . . . . . . . . # # # . . . . ~ , o ~ ~ o o o o , . . . . # # # # # , , o O o o , . 
+~ # # # . . . . . . . . . . # # # . . . . ~ ~ o ~ # o O o x # # ~ . . . # # # # ~ o o x o o . . 
+. # # # . . . . . . . . . . # # # . . . . ~ , o # # o o o # # # . . . , . . # # # o o o o o , x 
+. . # . . . . . . . . . . . . # # # . . . . . , o o o o # # # # . . . . . . . # # o o o o o o . 
+. . . . . . . . A . . . , , , . # # # . . . . . , , , , # # # # , . . . x ~ . . , o o ~ o o , . 
+. . . . . . . . . . . , o o o , . # . o o o . . . . . . . # # # o o . . ~ ~ x . . , x o o , . . 
+. . . . . . . . . . . , o o o , . . o o o o o . . . ~ ~ , o o o o o , . # # . x . x , , # . . . 
+. . . . . . . . . . . , o o o , . o o O O o O o . . ~ . , o o o o o , # # # # . . . . # # # . . 
+. . . . . . . . . , . . , , , , , o O O O O O O o , . . , o o o o o # # # # # x . . . # # # x . 
+, , , , . ~ ~ . . . . . . . o o o x O O O O O O O O o . . , o o o # # # # # . . . . . # # # . . 
+, o o o o . ~ . ~ , . . . , o o o o o O O O O O O O O o . , , # # # # # # . . . . . . . # # , . 
+o o o o o , . . ~ ~ . . , x o o o o o O O x O O O x O O , . # # # # # . . . . x . . . o o o o , 
+o o o o o , . # # . . . . o o o # # o o O O O O O O O O o , # # # , . . . . . . . . , o o o o o 
+o o o o o , . . . . . . . . , # # # , o O O O O O O O O o o # # o o o . . . . # # . , o o o o o 
+, o o o o . . . x . . . . # # # # # . , O O x O O O x O O o o o o o x , . . ~ ~ . . , o o o o o 
+. , # # . . . . . . . # # # # # # , , . o O O O O O O O O o o o o o , . . . , ~ . ~ . o o o o , 
+. . # # # . . . . . # # # # # o o o , . . o O O O O O O O O x o o o . . . . . . . ~ ~ . , , , , 
+. x # # # . . . x # # # # # o o o o o , . . , o O O O O O O o , , , , , . . , . . . . . . . . . 
+. . # # # . . . . # # # # , o o o o o , . ~ . . o O o O O o o . , o o o , . . . . . . . . . . . 
+. . . # , , x . x . # # . , o o o o o , ~ ~ . . . o o o o o . . , o o o , . . . . . . . . . . . 
+. . , o o x , . . x ~ ~ . . o o # # # . . . . . . . o o o . # . , o o o , . . . . . . . . . . . 
+. , o o ~ o o , . . ~ x . . . , # # # # , , , , . . . . . # # # . , , , . . . B . . . . . . . . 
+. o o o o o o # # . . . . . . . # # # # o o o o , . . . . . # # # . . . . . . . . . . . . # . . 
+x , o o o o o # # # . . , . . . # # # o o o # # o , ~ . . . . # # # . . . . . . . . . . # # # . 
+. . o o x o o ~ # # # # . . . ~ # # x o O o # ~ o ~ ~ . . . . # # # . . . . . . . . . . # # # ~ 
+. , o o O o , , # # # # # . . . . , o o o o ~ ~ o , ~ . . . . # # # . . . . . . . . . # # # # ~ 
+~ ~ ~ o o o o o # # # # # . . . . , o o o O o ~ o , x . . . . # # # . . . . . # # # # # # # @ . 
+, ~ o o o o o o , . # # . . . . . , o o o o o o o , . . . . . . ~ ~ . . . , . . # . . # # . . . 
+~ ~ o o o o o o , . . . . x . . . . , o o o o o , . . . . . . ~ ~ ~ x , . @ . . . . . ~ ~ . . x 
+total ore 43312   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m20  2 players  48x32  seed 213 =====
+. . . , . . . . x . . , . . x . x . . . . , o O O ~ O O # # x . . . . . . . . . . o o o o o . , 
+. . . . . . . . . . . . . , . . . # # # # # # O ~ ~ O # # # # , . . . . # . , . . o o O o o . . 
+. . . . . . . . . . . ~ . . ~ . # # # # # # # # O O O # # # # # # # # # # # . . . # # o o o . . 
+. . . . . . . . . . . ~ . ~ ~ ~ # # # # # # # # O O O # # # # # # # # # # # . x # # # # o . . . 
+. . . x , . . . . . . . . . ~ ~ ~ # # # # # # # O O O # # # # # # # # # # # . . # # # # . . . . 
+. . . . . . . . . . . . . . , , o , # # # # # O O o o # # # # # # . . . # # # # # # # # # . . . 
+. . . . . . . . . . . . . , o o o o o o o o O O x o o , # # # # # . . x # # # # # # # # # , . . 
+. . , . . . . . A . , , o x O x O o o o O O O O O o , . # # # # # # . . . # # # # # # # # . . . 
+. . . . . . . . . o o O O x O O O x o o o o o o @ x . . # # # # # # # . . . . . # # # . . . . . 
+~ # # . . . . . . , O O O O O O O O o o o o o x o . . . # # # # # # # . . . . . . . . . . . . . 
+~ # # # . . . . . , O O O O O O O O O o , o o , x . . . . # # # # # . . . . . . . . . . . . . . 
+~ # # # . . . . . , O O O O O O O O o o , , o o o , . . . . . . . . . ~ # # # . . . . . . . . . 
+@ # # # # . . . , , o O O O ~ O O o o , , o O x O O o . . . ~ ~ . . ~ ~ # # # # # # # , . . . . 
+. # # # # # # . # , o o O ~ ~ O o o , , o O O O O O O o . . ~ . . . ~ . # # # # # # # # . . . . 
+. . # # # # # # # # o o o O ~ o o , . o O O O O O O O O , . # . . , , . # # # # # # # # # . . . 
+. . # # # # # # # # , o o o o o ~ ~ . # O O O O O O O O # # # ~ , , , o x # # # # # # # # # . . 
+. . # # # # # # # # # x o , , , ~ # # # O O O O O O O O # . ~ ~ o o o o o , # # # # # # # # . . 
+. . . # # # # # # # # # . , , . . # . , O O O O O O O O o . , o o ~ O o o o # # # # # # # # . . 
+. . . . # # # # # # # # . ~ . . . ~ . . o O O O O O O o , , o o O ~ ~ O o o , # . # # # # # # . 
+. . . . , # # # # # # # ~ ~ . . ~ ~ . . . o O O x O o , , o o O O ~ O O O o , , . . . # # # # @ 
+. . . . . . . . . # # # ~ . . . . . . . . . , o o o , , o o O O O O O O O O , . . . . . # # # ~ 
+. . . . . . . . . . . . . . # # # # # . . . . x , o o , o O O O O O O O O O , . . . . . # # # ~ 
+. . . . . . . . . . . . . # # # # # # # . . . o x o o o o o O O O O O O O O , . . . . . . # # ~ 
+. . . . . # # # . . . . . # # # # # # # . . x @ o o o o o o x O O O x O O o o . . . . . . . . . 
+. . . # # # # # # # # . . . # # # # # # . , o O O O O O o o o O x O x o , , . B . . . . . , . . 
+. . , # # # # # # # # # x . . # # # # # , o o x O O o o o o o o o o , . . . . . . . . . . . . . 
+. . . # # # # # # # # # . . . # # # # # # o o O O # # # # # , o , , . . . . . . . . . . . . . . 
+. . . . # # # # . . # # # # # # # # # # # O O O # # # # # # # ~ ~ ~ . . . . . . . . . , x . . . 
+. . . o # # # # x . # # # # # # # # # # # O O O # # # # # # # # ~ ~ ~ . ~ . . . . . . . . . . . 
+. . o o o # # . . . # # # # # # # # # # # O O O # # # # # # # # . ~ . . ~ . . . . . . . . . . . 
+. . o o O o o . . , . # . . . . , # # # # O ~ ~ O # # # # # # . . . , . . . . . . . . . . . . . 
+, . o o o o o . . . . . . . . . . x # # O O ~ O O o , . . . . x . x . . , . . x . . . . , . . . 
+total ore 50304   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m01  4 players  36x24  seed 11 =====
+o o O O ~ O x . . . . . . # # # # # # # # # # . . . . . . x O ~ O O o o 
+, o O O O O o . . . # # # # # # # # # # # # # # # # . . . o O O O O o , 
+. o O O O O o . . . . # # # # # # # # # # # # # # . . . . o O O O O o . 
+. . O O O o o . . , . . # # # # # # # # # # # # . . , . . o o O O O . . 
+. . . o o o . . . A . . # # # # # # # # # # # # . . B . . . o o o . . . 
+. , . , . . . . . . . . , , , . . # # . . , , , . . . . . . . . , . , . 
+. . . . . . . . . . . , o o o @ . # # . @ o o o , . . . . . . . . . . . 
+. . . @ . . . . . . . o O O O O # # # # O O O O o . . . . . . . @ . . . 
+. . o , , . , . . . o o ~ O O O # # # # O O O ~ o o . . . , . , , o . . 
+. , o o o o x . . , o O ~ O O O x O O x O O O ~ O o , . . x o o o o , . 
+, O O O O o # # . o o O O O O O O O O O O O O O O o o . # # o O O O O , 
+o O O O O # # # # o O O O x O O O O O O O O x O O O o # # # # O O O O o 
+o O O O O # # # # o O O O x O O O O O O O O x O O O o # # # # O O O O o 
+, O O O O o # # . o o O O O O O O O O O O O O O O o o . # # o O O O O , 
+. , o o o o x . . , o O ~ O O O x O O x O O O ~ O o , . . x o o o o , . 
+. . o , , . , . . . o o ~ O O O # # # # O O O ~ o o . . . , . , , o . . 
+. . . @ . . . . . . . o O O O O # # # # O O O O o . . . . . . . @ . . . 
+. . . . . . . . . . . , o o o @ . # # . @ o o o , . . . . . . . . . . . 
+. , . , . . . . . . . . , , , . . # # . . , , , . . . . . . . . , . , . 
+. . . o o o . . . D . . # # # # # # # # # # # # . . C . . . o o o . . . 
+. . O O O o o . . , . . # # # # # # # # # # # # . . , . . o o O O O . . 
+. o O O O O o . . . . # # # # # # # # # # # # # # . . . . o O O O O o . 
+, o O O O O o . . . # # # # # # # # # # # # # # # # . . . o O O O O o , 
+o o O O ~ O x . . . . . . # # # # # # # # # # . . . . . . x O ~ O O o o 
+total ore 55640   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m02  4 players  36x24  seed 36 =====
+. @ . # # ~ ~ ~ ~ ~ O O O o o o , # # , o o o O O O ~ ~ ~ ~ ~ # # . @ . 
+x . . # # # . . o O O O O o o o # # # # o o o O O O O o . . # # # . . x 
+. . . # # # . . . o o O o o o o # # # # o o o o O o o . . . # # # . . . 
+x . . . # . . . . . . o o o # # # # # # # # o o o . . . . . . # . . . x 
+. . x . . . . . . . . . o o # # # # # # # # o o . . . . . . . . . x . . 
+. . . . . . . . A . . o o O # # # # # # # # O o o . . B . . . . . . . . 
+. . . . . . . . . . o O O O # # # # # # # # O O O o . . . . . . . . . . 
+, , , , . . . . . . o O O O O # # # # # # O O O O o . . . . . . , , , , 
+o o # # # # . . , o O O O O @ O O O O O O @ O O O O o , . . # # # # o o 
+O O # # # # # , o O O O O O O O O O O O O O O O O O O o , # # # # # O O 
+O O O # # # # # # O x O O O O O O O O O O O O O O x O # # # # # # O O O 
+O O O O # # # # # # ~ ~ O O O O O O O O O O O O ~ ~ # # # # # # O O O O 
+O O O O # # # # # # ~ ~ O O O O O O O O O O O O ~ ~ # # # # # # O O O O 
+O O O # # # # # # O x O O O O O O O O O O O O O O x O # # # # # # O O O 
+O O # # # # # , o O O O O O O O O O O O O O O O O O O o , # # # # # O O 
+o o # # # # . . , o O O O O @ O O O O O O @ O O O O o , . . # # # # o o 
+, , , , . . . . . . o O O O O # # # # # # O O O O o . . . . . . , , , , 
+. . . . . . . . . . o O O O # # # # # # # # O O O o . . . . . . . . . . 
+. . . . . . . . D . . o o O # # # # # # # # O o o . . C . . . . . . . . 
+. . x . . . . . . . . . o o # # # # # # # # o o . . . . . . . . . x . . 
+x . . . # . . . . . . o o o # # # # # # # # o o o . . . . . . # . . . x 
+. . . # # # . . . o o O o o o o # # # # o o o o O o o . . . # # # . . . 
+x . . # # # . . o O O O O o o o # # # # o o o O O O O o . . # # # . . x 
+. @ . # # ~ ~ ~ ~ ~ O O O o o o , # # , o o o O O O ~ ~ ~ ~ ~ # # . @ . 
+total ore 65004   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m03  4 players  40x24  seed 173 =====
+. . . . . . . . . . . . o o o o o . . . . . . o o o o o . . . . . . . . . . . . 
+. . . . . . . . . . . , o o @ O o o , # # , o o O @ o o , . . . . . . . . . . . 
+. . . . . . . . . . . o o O O O # # # # # # # # O O O o o . . . . . . . . . . . 
+x . , . . . . . . . . , o O O # # # # # # # # # # O O o , . . . . . . . . , . x 
+. . . . . . A . . . . . o O ~ # # # # # # # # # # ~ O o . . . . . B . . . . . . 
+. ~ . , , , , , . . . . , O ~ O O # # # # # # O O ~ O , . . . . , , , , , . ~ . 
+. . , # # o o o , o o o , o o o x # # # # # # x o o o , o o o , o o o # # , . . 
+. , o # # # # o O O O # o # # O O # # O O # # O O # # o # O O O o # # # # o , . 
+o @ O O # # O O O O # # # # # O O O O O O O O O O # # # # # O O O O # # O O @ o 
+o o O O O O O O O O # # # # # O O O O O O O O O O # # # # # O O O O O O O O o o 
+o O x O O O O O x ~ ~ O o x # # # O O O O O O # # # x o O ~ ~ x O O O O O x O o 
+O O O O O O O O O O O O o o o # # O O O O O O # # o o o O O O O O O O O O O O O 
+O O O O O O O O O O O O o o o # # O O O O O O # # o o o O O O O O O O O O O O O 
+o O x O O O O O x ~ ~ O o x # # # O O O O O O # # # x o O ~ ~ x O O O O O x O o 
+o o O O O O O O O O # # # # # O O O O O O O O O O # # # # # O O O O O O O O o o 
+o @ O O # # O O O O # # # # # O O O O O O O O O O # # # # # O O O O # # O O @ o 
+. , o # # # # o O O O # o # # O O # # O O # # O O # # o # O O O o # # # # o , . 
+. . , # # o o o , o o o , o o o x # # # # # # x o o o , o o o , o o o # # , . . 
+. ~ . , , , , , . . . . , O ~ O O # # # # # # O O ~ O , . . . . , , , , , . ~ . 
+. . . . . . D . . . . . o O ~ # # # # # # # # # # ~ O o . . . . . C . . . . . . 
+x . , . . . . . . . . , o O O # # # # # # # # # # O O o , . . . . . . . . , . x 
+. . . . . . . . . . . o o O O O # # # # # # # # O O O o o . . . . . . . . . . . 
+. . . . . . . . . . . , o o @ O o o , # # , o o O @ o o , . . . . . . . . . . . 
+. . . . . . . . . . . . o o o o o . . . . . . o o o o o . . . . . . . . . . . . 
+total ore 64960   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m04  4 players  24x40  seed 68 =====
+o ~ ~ ~ , . . . . @ , ~ ~ , @ . . . . , ~ ~ ~ o 
+o o ~ ~ ~ . . . . . . ~ ~ . . . . . . ~ ~ ~ o o 
+~ o o ~ , # # # # . . # # . . # # # # , ~ o o ~ 
+~ o o # # # # # # # # # # # # # # # # # # o o ~ 
+, , # # # . . . # # # # # # # # . . . # # # , , 
+. # # # . . . . . # # . . # # . . . . . # # # . 
+. # # # . . A . . , o o o o , . . B . . # # # . 
+o # # # . . . . , o O O O O o , . . . . # # # o 
+O # # o , . . , O O O O O O O O , . . , o # # O 
+O O O x o , . o O O ~ O O ~ O O o . , o x O O O 
+~ ~ ~ O o o . o O O ~ O O ~ O O o . o o O ~ ~ ~ 
+O O ~ ~ o o . o O ~ ~ O O ~ ~ O o . o o ~ ~ O O 
+O O ~ O o , . o o O ~ O O ~ O o o . , o O ~ O O 
+O O O o o , . . x O O x x O O x . . , o o O O O 
+~ O O o o . ~ . , O O O O O O , . ~ . o o O O ~ 
+~ ~ , , . ~ ~ ~ o O O O O O O o ~ ~ ~ . , , ~ ~ 
+~ x . . . . ~ , O O O O O O O O , ~ . . . . x ~ 
+. . @ . . ~ . o O O O O O O O O o . ~ . . @ . . 
+. x . . ~ ~ ~ O O O O O O O O O O ~ ~ ~ . . x . 
+. . . . x . . O O O O O O O O O O . . x . . . . 
+. . . . x . . O O O O O O O O O O . . x . . . . 
+. x . . ~ ~ ~ O O O O O O O O O O ~ ~ ~ . . x . 
+. . @ . . ~ . o O O O O O O O O o . ~ . . @ . . 
+~ x . . . . ~ , O O O O O O O O , ~ . . . . x ~ 
+~ ~ , , . ~ ~ ~ o O O O O O O o ~ ~ ~ . , , ~ ~ 
+~ O O o o . ~ . , O O O O O O , . ~ . o o O O ~ 
+O O O o o , . . x O O x x O O x . . , o o O O O 
+O O ~ O o , . o o O ~ O O ~ O o o . , o O ~ O O 
+O O ~ ~ o o . o O ~ ~ O O ~ ~ O o . o o ~ ~ O O 
+~ ~ ~ O o o . o O O ~ O O ~ O O o . o o O ~ ~ ~ 
+O O O x o , . o O O ~ O O ~ O O o . , o x O O O 
+O # # o , . . , O O O O O O O O , . . , o # # O 
+o # # # . . . . , o O O O O o , . . . . # # # o 
+. # # # . . D . . , o o o o , . . C . . # # # . 
+. # # # . . . . . # # . . # # . . . . . # # # . 
+, , # # # . . . # # # # # # # # . . . # # # , , 
+~ o o # # # # # # # # # # # # # # # # # # o o ~ 
+~ o o ~ , # # # # . . # # . . # # # # , ~ o o ~ 
+o o ~ ~ ~ . . . . . . ~ ~ . . . . . . ~ ~ ~ o o 
+o ~ ~ ~ , . . . . @ , ~ ~ , @ . . . . , ~ ~ ~ o 
+total ore 80616   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m05  4 players  24x40  seed 213 =====
+, x o o o o , . . . . . . . . . . , o o o o x , 
+O O o o x o o ~ ~ . . x x . . ~ ~ o o x o o O O 
+~ O O O O o o , . . , . . , . . , o o O O O O ~ 
+O O O O o o o , ~ . . . . . . ~ , o o o O O O O 
+O O O O O o o , ~ # # # # # # ~ , o o O O O O O 
+O O o o o o o , . # # # # # # . , o o o o o O O 
+, o o o o o # . . . # # # # . . . # o o o o o , 
+. , , o , , . . . . ~ ~ ~ ~ . . . . , , o , , . 
+. . . , A . , # o o o ~ ~ o o o # , . B , . . . 
+, , , . , o o O # # o o o o # # O o o , . , , , 
+O O , o o O O O O # # # # # # O O O O o o , O O 
+O O O o O # O O O O # # # # O O O O # O o O O O 
+O O O O O O O O O O O # # O O O O O O O O O O O 
+O O O O O O O # O O O o o O O O # O O O O O O O 
+@ O O O O O # # # O o o o o O # # # O O O O O @ 
+o o o O O # # # # # O O O O # # # # # O O o o o 
+o o , o # # # # # # O O O O # # # # # # o , o o 
+, @ , . # # # # # # O O O O # # # # # # . , @ , 
+. . . . ~ # # # # O O O O O O # # # # ~ . . . . 
+. . . . ~ . # # # O O O O O O # # # . ~ . . . . 
+. . . . ~ . # # # O O O O O O # # # . ~ . . . . 
+. . . . ~ # # # # O O O O O O # # # # ~ . . . . 
+, @ , . # # # # # # O O O O # # # # # # . , @ , 
+o o , o # # # # # # O O O O # # # # # # o , o o 
+o o o O O # # # # # O O O O # # # # # O O o o o 
+@ O O O O O # # # O o o o o O # # # O O O O O @ 
+O O O O O O O # O O O o o O O O # O O O O O O O 
+O O O O O O O O O O O # # O O O O O O O O O O O 
+O O O o O # O O O O # # # # O O O O # O o O O O 
+O O , o o O O O O # # # # # # O O O O o o , O O 
+, , , . , o o O # # o o o o # # O o o , . , , , 
+. . . , D . , # o o o ~ ~ o o o # , . C , . . . 
+. , , o , , . . . . ~ ~ ~ ~ . . . . , , o , , . 
+, o o o o o # . . . # # # # . . . # o o o o o , 
+O O o o o o o , . # # # # # # . , o o o o o O O 
+O O O O O o o , ~ # # # # # # ~ , o o O O O O O 
+O O O O o o o , ~ . . . . . . ~ , o o o O O O O 
+~ O O O O o o , . . , . . , . . , o o O O O O ~ 
+O O o o x o o ~ ~ . . x x . . ~ ~ o o x o o O O 
+, x o o o o , . . . . . . . . . . , o o o o x , 
+total ore 71052   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m06  4 players  40x24  seed 129 =====
+. . . . . . . . . . . . . x o o o o O O O O o o o o x . . . . . . . . . . . . . 
+. # # # # # . . . . . . . o x o o o O O O O o o o x o . . . . . . . # # # # # . 
+# # # # # # # , . . . . . . o o @ , O O O O , @ o o . . . . . . , # # # # # # # 
+# # # # # # # . . . . . . x . . . . , o o , . . . . x . . . . . . # # # # # # # 
+~ # # # # # . , . A . . # . . . . . . . . . . . . . . # . . B . , . # # # # # ~ 
+~ o # # # , . . . . . . # . . . . . , # # , . . . . . # . . . . . . , # # # o ~ 
+~ ~ ~ ~ o o . . . . . . , , # # # , , # # , , # # # , , . . . . . . o o ~ ~ ~ ~ 
+o o ~ ~ O x o . # # . , o o o # # # # O O # # # # o o o , . # # . o x O ~ ~ o o 
+~ @ O O O O o . . # # # o O O # # # # O O # # # # O O o # # # . . o O O O O @ ~ 
+~ o o O x O ~ . . ~ # # # x O O O O O x x O O O O O x # # # ~ . . ~ O x O o o ~ 
+o o ~ o o ~ ~ . . ~ # # # O O O O O x O O x O O O O O # # # ~ . . ~ ~ o o ~ o o 
+~ ~ ~ ~ . . ~ . . ~ . # # O O O O O O O O O O O O O O # # . ~ . . ~ . . ~ ~ ~ ~ 
+~ ~ ~ ~ . . ~ . . ~ . # # O O O O O O O O O O O O O O # # . ~ . . ~ . . ~ ~ ~ ~ 
+o o ~ o o ~ ~ . . ~ # # # O O O O O x O O x O O O O O # # # ~ . . ~ ~ o o ~ o o 
+~ o o O x O ~ . . ~ # # # x O O O O O x x O O O O O x # # # ~ . . ~ O x O o o ~ 
+~ @ O O O O o . . # # # o O O # # # # O O # # # # O O o # # # . . o O O O O @ ~ 
+o o ~ ~ O x o . # # . , o o o # # # # O O # # # # o o o , . # # . o x O ~ ~ o o 
+~ ~ ~ ~ o o . . . . . . , , # # # , , # # , , # # # , , . . . . . . o o ~ ~ ~ ~ 
+~ o # # # , . . . . . . # . . . . . , # # , . . . . . # . . . . . . , # # # o ~ 
+~ # # # # # . , . D . . # . . . . . . . . . . . . . . # . . C . , . # # # # # ~ 
+# # # # # # # . . . . . . x . . . . , o o , . . . . x . . . . . . # # # # # # # 
+# # # # # # # , . . . . . . o o @ , O O O O , @ o o . . . . . . , # # # # # # # 
+. # # # # # . . . . . . . o x o o o O O O O o o o x o . . . . . . . # # # # # . 
+. . . . . . . . . . . . . x o o o o O O O O o o o o x . . . . . . . . . . . . . 
+total ore 55812   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m07  4 players  40x24  seed 50 =====
+O O O o , o o O o o , o o o o o , . . # # . . , o o o o o , o o O o o , o O O O 
+O O @ O o o o o o o o o o o o # # # # # # # # # # o o o o o o o o o o o O @ O O 
+O O O O o , o o o , o o o o # # # # # # # # # # # # o o o o , o o o , o O O O O 
+O O O o o , . . . , o o x O # # # # # # # # # # # # O x o o , . . . , o o O O O 
+o o x o , . . . . , o o O # # # # # # # # # # # # # # O o o , . . . . , o x o o 
+. , , , . . . . . , o o o # # # # x o # # o x # # # # o o o , . . . . . , , , . 
+o o . . . . A . . . , o o # # # @ o o , , o o @ # # # o o , . . . B . . . . o o 
+o o # # . o . . . , , o ~ ~ o o o O O O O O O o o o ~ ~ o , , . . . o . # # o o 
+o # # # # . . . , o x o , ~ , o o O O O O O O o o , ~ , o x o , . . . # # # # o 
+O # # # # # # # # # # # # # . o O x O O O O x O o . # # # # # # # # # # # # # O 
+O # # # # # # # # # # ~ , . . o O O O O O O O O o . . , ~ # # # # # # # # # # O 
+# # # # # # # # # # , ~ . . . o O O O O O O O O o . . . ~ , # # # # # # # # # # 
+# # # # # # # # # # , ~ . . . o O O O O O O O O o . . . ~ , # # # # # # # # # # 
+O # # # # # # # # # # ~ , . . o O O O O O O O O o . . , ~ # # # # # # # # # # O 
+O # # # # # # # # # # # # # . o O x O O O O x O o . # # # # # # # # # # # # # O 
+o # # # # . . . , o x o , ~ , o o O O O O O O o o , ~ , o x o , . . . # # # # o 
+o o # # . o . . . , , o ~ ~ o o o O O O O O O o o o ~ ~ o , , . . . o . # # o o 
+o o . . . . D . . . , o o # # # @ o o , , o o @ # # # o o , . . . C . . . . o o 
+. , , , . . . . . , o o o # # # # x o # # o x # # # # o o o , . . . . . , , , . 
+o o x o , . . . . , o o O # # # # # # # # # # # # # # O o o , . . . . , o x o o 
+O O O o o , . . . , o o x O # # # # # # # # # # # # O x o o , . . . , o o O O O 
+O O O O o , o o o , o o o o # # # # # # # # # # # # o o o o , o o o , o O O O O 
+O O @ O o o o o o o o o o o o # # # # # # # # # # o o o o o o o o o o o O @ O O 
+O O O o , o o O o o , o o o o o , . . # # . . , o o o o o , o o O o o , o O O O 
+total ore 54056   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m08  4 players  24x40  seed 152 =====
+O O o o o o @ o . . # # # # . . o @ o o o o O O 
+O x O O O o o , . # # # # # # . , o o O O O x O 
+O O O O o o o # # # # # # # # # # o o o O O O O 
+O O O O o o # # # # o O O o # # # # o o O O O O 
+O O O O O o , # # o O O O O o # # , o O O O O O 
+O O O O o , . . . , o , , o , . . . , o O O O O 
+O o o # o , . . . . . . . . . . . . , o # o o O 
+o O # # o , A . . . . . . . . . . B , o # # O o 
+x o x # , , . . . . . . . . . . . . , , # x o x 
+o o o , # . . . , , , . . , , , . . . # , o o o 
+, ~ ~ , . . . , o o o o o o o o , . . . , ~ ~ , 
+. . . . . . . , O O O O O O O O , . . . . . . . 
+. . ~ . . . . ~ O O O O O O O O ~ . . . . ~ . . 
+. . ~ ~ # # , ~ ~ O O O O O O ~ ~ , # # ~ ~ . . 
+. . ~ # # # o O O O O O O O O O O o # # # ~ . . 
+. . . . # # O O O O O O O O O O O O # # . . . . 
+. . . o o o o O ~ O # O O # O ~ O o o o o . . . 
+. # # o o @ ~ O ~ ~ O O O O ~ ~ O ~ @ o o # # . 
+# # # # o O # # # O ~ ~ ~ ~ O # # # O o # # # # 
+# # # # # # # # # O ~ O O ~ O # # # # # # # # # 
+# # # # # # # # # O ~ O O ~ O # # # # # # # # # 
+# # # # o O # # # O ~ ~ ~ ~ O # # # O o # # # # 
+. # # o o @ ~ O ~ ~ O O O O ~ ~ O ~ @ o o # # . 
+. . . o o o o O ~ O # O O # O ~ O o o o o . . . 
+. . . . # # O O O O O O O O O O O O # # . . . . 
+. . ~ # # # o O O O O O O O O O O o # # # ~ . . 
+. . ~ ~ # # , ~ ~ O O O O O O ~ ~ , # # ~ ~ . . 
+. . ~ . . . . ~ O O O O O O O O ~ . . . . ~ . . 
+. . . . . . . , O O O O O O O O , . . . . . . . 
+, ~ ~ , . . . , o o o o o o o o , . . . , ~ ~ , 
+o o o , # . . . , , , . . , , , . . . # , o o o 
+x o x # , , . . . . . . . . . . . . , , # x o x 
+o O # # o , D . . . . . . . . . . C , o # # O o 
+O o o # o , . . . . . . . . . . . . , o # o o O 
+O O O O o , . . . , o , , o , . . . , o O O O O 
+O O O O O o , # # o O O O O o # # , o O O O O O 
+O O O O o o # # # # o O O o # # # # o o O O O O 
+O O O O o o o # # # # # # # # # # o o o O O O O 
+O x O O O o o , . # # # # # # . , o o O O O x O 
+O O o o o o @ o . . # # # # . . o @ o o o o O O 
+total ore 66068   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m09  4 players  32x32  seed 25 =====
+. . . . . , o o O o O o o , . . . . , o o O o O o o , . . . . . 
+. . . . . , # o O O O O o o . . . . o o O O O O o # , . . . . . 
+. . . . . # # # O O O O @ # # # # # # @ O O O O # # # . . . . . 
+. . . . . , o O O O O O # # # # # # # # O O O O O o , . . . . . 
+~ . . . . . o o O O O O o # # # # # # o O O O O o o . . . . . ~ 
+~ . . . . A , o O O O O o o , # # , o o O O O O o , B . . . . ~ 
+~ . . . . . , o O x O x O o o o o o o O x O x O o , . . . . . ~ 
+, . . , . . . o O O O O O o o x x o o O O O O O o . . . , . . , 
+. , . . . . , o O ~ x O O O O O O O O O O x ~ O o , . . . . , . 
+o , . . . , o o o ~ O O O o x O O x o O O O ~ o o o , . . . , o 
+o o # . . , o o o O O ~ ~ o , o o , o ~ ~ O O o o o , . . # o o 
+o # # # . , o o o o O O O o o O O o o O O O o o o o , . # # # o 
+o # # # @ . o o o # o o O O x x x x O O o o # o o o . @ # # # o 
+o , # # ~ ~ ~ ~ , # o O O O O O O O O O O o # , ~ ~ ~ ~ # # , o 
+. . . # ~ . . ~ ~ # o O O O O O O O O O O o # ~ ~ . . ~ # . . . 
+. . . . ~ . . . ~ x # # O O O O O O O O # # x ~ . . . ~ . . . . 
+. . . . ~ . . . ~ x # # O O O O O O O O # # x ~ . . . ~ . . . . 
+. . . # ~ . . ~ ~ # o O O O O O O O O O O o # ~ ~ . . ~ # . . . 
+o , # # ~ ~ ~ ~ , # o O O O O O O O O O O o # , ~ ~ ~ ~ # # , o 
+o # # # @ . o o o # o o O O x x x x O O o o # o o o . @ # # # o 
+o # # # . , o o o o O O O o o O O o o O O O o o o o , . # # # o 
+o o # . . , o o o O O ~ ~ o , o o , o ~ ~ O O o o o , . . # o o 
+o , . . . , o o o ~ O O O o x O O x o O O O ~ o o o , . . . , o 
+. , . . . . , o O ~ x O O O O O O O O O O x ~ O o , . . . . , . 
+, . . , . . . o O O O O O o o x x o o O O O O O o . . . , . . , 
+~ . . . . . , o O x O x O o o o o o o O x O x O o , . . . . . ~ 
+~ . . . . D , o O O O O o o , # # , o o O O O O o , C . . . . ~ 
+~ . . . . . o o O O O O o # # # # # # o O O O O o o . . . . . ~ 
+. . . . . , o O O O O O # # # # # # # # O O O O O o , . . . . . 
+. . . . . # # # O O O O @ # # # # # # @ O O O O # # # . . . . . 
+. . . . . , # o O O O O o o . . . . o o O O O O o # , . . . . . 
+. . . . . , o o O o O o o , . . . . , o o O o O o o , . . . . . 
+total ore 70720   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m10  4 players  32x32  seed 44 =====
+. x x , o o o o o o o , . . . # # . . . , o o o o o o o , x x . 
+. . . , o o o o o o o x . . # # # # . . x o o o o o o o , . . . 
+. . . , o o o o o o o , . . # # # # . . , o o o o o o o , . . . 
+. . . . , o o o o o , . , # # # # # # , . , o o o o o , . . . . 
+. . . . . , , , , , , o # # # # # # # # o , , , , , , . . . . . 
+. . . . . . A . . , o # # # # # # # # # # o , . . B . . . . . . 
+. . . . . . . . , o O O O O O O O O O O O O o , . . . . . . . . 
+~ ~ . # # . . . , o O O O O O O O O O O O O o , . . . # # . ~ ~ 
+. . # # # # # # # # O O O O O O O O O O O O # # # # # # # # . . 
+. . # # # # # # # # O O O O O O O O O O O O # # # # # # # # . . 
+@ . # # # # # x O O @ O O O O O O O O O O @ O O x # # # # # . @ 
+. # # # # # O O O O O O O O O O O O O O O O O O O O # # # # # . 
+. # # # # # ~ O O O O O O x O O O O x O O O O O O ~ # # # # # . 
+. # # # # o ~ O O x x o O O O O O O O O o x x O O ~ o # # # # . 
+. # # # o o ~ O ~ ~ o O O O O O O O O O O o ~ ~ O ~ o o # # # . 
+. # # # , o ~ O ~ o , O O O O O O O O O O , o ~ O ~ o , # # # . 
+. # # # , o ~ O ~ o , O O O O O O O O O O , o ~ O ~ o , # # # . 
+. # # # o o ~ O ~ ~ o O O O O O O O O O O o ~ ~ O ~ o o # # # . 
+. # # # # o ~ O O x x o O O O O O O O O o x x O O ~ o # # # # . 
+. # # # # # ~ O O O O O O x O O O O x O O O O O O ~ # # # # # . 
+. # # # # # O O O O O O O O O O O O O O O O O O O O # # # # # . 
+@ . # # # # # x O O @ O O O O O O O O O O @ O O x # # # # # . @ 
+. . # # # # # # # # O O O O O O O O O O O O # # # # # # # # . . 
+. . # # # # # # # # O O O O O O O O O O O O # # # # # # # # . . 
+~ ~ . # # . . . , o O O O O O O O O O O O O o , . . . # # . ~ ~ 
+. . . . . . . . , o O O O O O O O O O O O O o , . . . . . . . . 
+. . . . . . D . . , o # # # # # # # # # # o , . . C . . . . . . 
+. . . . . , , , , , , o # # # # # # # # o , , , , , , . . . . . 
+. . . . , o o o o o , . , # # # # # # , . , o o o o o , . . . . 
+. . . , o o o o o o o , . . # # # # . . , o o o o o o o , . . . 
+. . . , o o o o o o o x . . # # # # . . x o o o o o o o , . . . 
+. x x , o o o o o o o , . . . # # . . . , o o o o o o o , x x . 
+total ore 83572   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m11  4 players  32x32  seed 128 =====
+o o o , . . . o o o o o . ~ # # # # ~ . o o o o o . . . , o o o 
+o o o o , . . , o o o , # # # # # # # # , o o o , . . , o o o o 
+o o o o , . . . o o , # # # # # # # # # # , o o . . . , o o o o 
+@ o o o , . . . . . . . # # # # # # # # . . . . . . . , o o o @ 
+O O o o , . . . . . . . o # # O O # # o . . . . . . . , o o O O 
+O O o O , . A . . . , o o o O O O O o o o , . . . B . , O o O O 
+O O O o , . . . . , o o O O O O O O O O o o , . . . . , o O O O 
+O O o o # . . . . # # o o O ~ O O ~ O o o # # . . . . # o o O O 
+x O o # # # . . # # # o O ~ ~ ~ ~ ~ ~ O o # # # . . # # # o O x 
+O # # # # # . . x . o o o o ~ , , ~ o o o o . x . . # # # # # O 
+O # # # # # . , , , o O o o o x x o o o O o , , , . # # # # # O 
+O # # # . . , o o o O # O x O O O O x O # O o o o , . . # # # O 
+O # # , . @ o o o O O # x ~ ~ O O ~ ~ x # O O o o o @ . , # # O 
+o o o . . , o o O O ~ O O O O O O O O O O ~ O O o o , . . o o o 
+, , . . . , o O O ~ ~ O O O x O O x O O O ~ ~ O O o , . . . , , 
+x . . ~ ~ ~ O O O O O O O O x O O x O O O O O O O O ~ ~ ~ . . x 
+x . . ~ ~ ~ O O O O O O O O x O O x O O O O O O O O ~ ~ ~ . . x 
+, , . . . , o O O ~ ~ O O O x O O x O O O ~ ~ O O o , . . . , , 
+o o o . . , o o O O ~ O O O O O O O O O O ~ O O o o , . . o o o 
+O # # , . @ o o o O O # x ~ ~ O O ~ ~ x # O O o o o @ . , # # O 
+O # # # . . , o o o O # O x O O O O x O # O o o o , . . # # # O 
+O # # # # # . , , , o O o o o x x o o o O o , , , . # # # # # O 
+O # # # # # . . x . o o o o ~ , , ~ o o o o . x . . # # # # # O 
+x O o # # # . . # # # o O ~ ~ ~ ~ ~ ~ O o # # # . . # # # o O x 
+O O o o # . . . . # # o o O ~ O O ~ O o o # # . . . . # o o O O 
+O O O o , . . . . , o o O O O O O O O O o o , . . . . , o O O O 
+O O o O , . D . . . , o o o O O O O o o o , . . . C . , O o O O 
+O O o o , . . . . . . . o # # O O # # o . . . . . . . , o o O O 
+@ o o o , . . . . . . . # # # # # # # # . . . . . . . , o o o @ 
+o o o o , . . . o o , # # # # # # # # # # , o o . . . , o o o o 
+o o o o , . . , o o o , # # # # # # # # , o o o , . . , o o o o 
+o o o , . . . o o o o o . ~ # # # # ~ . o o o o o . . . , o o o 
+total ore 71264   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m12  4 players  32x32  seed 94 =====
+O O o o # # # # # # # # # # # # # # # # # # # # # # # # o o O O 
+o O o o # # # # # # # # # # # # # # # # # # # # # # # # o o O o 
+~ ~ o , # # # # # # # # # # # # # # # # # # # # # # # # , o ~ ~ 
+O O o . . . . . # # # # # # # # # # # # # # # # . . . . . o O O 
+O o o , . . . . . # # # # # # # # # # # # # # . . . . . , o o O 
+~ ~ o # , . A . . . # # # # # # # # # # # # . . . B . , # o ~ ~ 
+@ O # # , , . . . . # # # # # # # # # # # # . . . . , , # # O @ 
+O # # # # . . . . , # # # # # # # # # # # # , . . . . # # # # O 
+o # # # # . . . , o # # # # # # # # # # # # o , . . . # # # # o 
+O O # # # # . . x o o o # # # # # # # # o o o x . . # # # # O O 
+O O O , # # # # , o o o O # # # # # # O o o o , # # # # , O O O 
+O O @ , o # # # # , , o O O O # # O O O o , , # # # # o , @ O O 
+O O o o o o # # . . , o O ~ O # # O ~ O o , . . # # o o o o O O 
+O o O O x o o o . . , O O ~ ~ O O ~ ~ O O , . . o o o x O O o O 
+o O O O O O o o . . , O O O O O O O O O O , . . o o O O O O O o 
+o O O O O O o . . . . O O O O O O O O O O . . . . o O O O O O o 
+o O O O O O o . . . . O O O O O O O O O O . . . . o O O O O O o 
+o O O O O O o o . . , O O O O O O O O O O , . . o o O O O O O o 
+O o O O x o o o . . , O O ~ ~ O O ~ ~ O O , . . o o o x O O o O 
+O O o o o o # # . . , o O ~ O # # O ~ O o , . . # # o o o o O O 
+O O @ , o # # # # , , o O O O # # O O O o , , # # # # o , @ O O 
+O O O , # # # # , o o o O # # # # # # O o o o , # # # # , O O O 
+O O # # # # . . x o o o # # # # # # # # o o o x . . # # # # O O 
+o # # # # . . . , o # # # # # # # # # # # # o , . . . # # # # o 
+O # # # # . . . . , # # # # # # # # # # # # , . . . . # # # # O 
+@ O # # , , . . . . # # # # # # # # # # # # . . . . , , # # O @ 
+~ ~ o # , . D . . . # # # # # # # # # # # # . . . C . , # o ~ ~ 
+O o o , . . . . . # # # # # # # # # # # # # # . . . . . , o o O 
+O O o . . . . . # # # # # # # # # # # # # # # # . . . . . o O O 
+~ ~ o , # # # # # # # # # # # # # # # # # # # # # # # # , o ~ ~ 
+o O o o # # # # # # # # # # # # # # # # # # # # # # # # o o O o 
+O O o o # # # # # # # # # # # # # # # # # # # # # # # # o o O O 
+total ore 55896   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m13  4 players  32x32  seed 34 =====
+. . , x o o O ~ ~ O o o ~ . . . . . . ~ o o O ~ ~ O o o x , . . 
+. x , o o o o o x O o o ~ . . . . . . ~ o o O x o o o o o , x . 
+. . # o o o o o O O x o o . . . . . . o o x O O o o o o o # . . 
+. # # # , o o o o o o o , . # # # # . , o o o o o o o , # # # . 
+~ , # . , , , , , o o ~ . # # # # # # . ~ o o , , , , , . # , ~ 
+~ o # , . A . . , , x ~ # # # # # # # # ~ x , , . . B . , # o ~ 
+o o # o , . . , o o o ~ # # # # # # # # ~ o o o , . . , o # o o 
+o o o # , . . , o o o O # # # # # # # # O o o o , . . , # o o o 
+o o o o # # . , , O O O # # # # # # # # O O O , , . # # o o o o 
+@ o o o , # # . , O O O # # # # # # # # O O O , . # # , o o o @ 
+o o o , , . # . . O O O # # # # # # # # O O O . . # . , , o o o 
+o o o , . . . . , O @ O # # # # # # # # O @ O , . . . . , o o o 
+o , # . . . . . , O O O O # # # # # # O O O O , . . . . . # , o 
+. # # # # # # . o o O ~ O O ~ O O ~ O O ~ O o o . # # # # # # . 
+. # # # # # # # # # # ~ O ~ ~ ~ ~ ~ ~ O ~ # # # # # # # # # # . 
+. # # # # # # # # # # # # O O O O O O # # # # # # # # # # # # . 
+. # # # # # # # # # # # # O O O O O O # # # # # # # # # # # # . 
+. # # # # # # # # # # ~ O ~ ~ ~ ~ ~ ~ O ~ # # # # # # # # # # . 
+. # # # # # # . o o O ~ O O ~ O O ~ O O ~ O o o . # # # # # # . 
+o , # . . . . . , O O O O # # # # # # O O O O , . . . . . # , o 
+o o o , . . . . , O @ O # # # # # # # # O @ O , . . . . , o o o 
+o o o , , . # . . O O O # # # # # # # # O O O . . # . , , o o o 
+@ o o o , # # . , O O O # # # # # # # # O O O , . # # , o o o @ 
+o o o o # # . , , O O O # # # # # # # # O O O , , . # # o o o o 
+o o o # , . . , o o o O # # # # # # # # O o o o , . . , # o o o 
+o o # o , . . , o o o ~ # # # # # # # # ~ o o o , . . , o # o o 
+~ o # , . D . . , , x ~ # # # # # # # # ~ x , , . . C . , # o ~ 
+~ , # . , , , , , o o ~ . # # # # # # . ~ o o , , , , , . # , ~ 
+. # # # , o o o o o o o , . # # # # . , o o o o o o o , # # # . 
+. . # o o o o o O O x o o . . . . . . o o x O O o o o o o # . . 
+. x , o o o o o x O o o ~ . . . . . . ~ o o O x o o o o o , x . 
+. . , x o o O ~ ~ O o o ~ . . . . . . ~ o o O ~ ~ O o o x , . . 
+total ore 54184   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m14  4 players  32x32  seed 165 =====
+o o O @ O O O O # # O O O o , . . , o O O O # # O O O O @ O o o 
+, ~ ~ ~ O O O # # # O O O O o . . o O O O O # # # O O O ~ ~ ~ , 
+, o ~ O O O O # # # O O O O O o o O O O O O # # # O O O O ~ o , 
+. o O O O o O O O O O O O @ O O O O @ O O O O O O O o O O O o . 
+. . o o o , o o O O O O O O O O O O O O O O O O o o , o o o . . 
+x . . . . . , o o O O O O O O O O O O O O O O o o , . . . . . x 
+. . . . . . . , o o o O O O O O O O O O O o o o , . . . . . . . 
+. . . . . . A . , , , , o O O x x O O o , , , , . B . . . . . . 
+. . . . . . . . . , , , . , o , , o , . , , , . . . . . . . . . 
+. . , , , , , . , o o o # # # # # # # # o o o , . , , , , , . . 
+. , , o # # , , , o o # # # # # # # # # # o o , , , # # o , , . 
+, , o o # # # o , o ~ ~ ~ # # # # # # ~ ~ ~ o , o # # # o o , , 
+, o o o # # o o , , , ~ o # # # # # # o ~ , , , o o # # o o o , 
+, ~ o x x o o o , . # x ~ ~ O O O O ~ ~ x # . , o o o x x o ~ , 
+, ~ ~ o o o o o , . # o O O O O O O O O o # . , o o o o o ~ ~ , 
+x # o o O O o x , # # # # O O O O O O # # # # , x o O O o o # x 
+x # o o O O o x , # # # # O O O O O O # # # # , x o O O o o # x 
+, ~ ~ o o o o o , . # o O O O O O O O O o # . , o o o o o ~ ~ , 
+, ~ o x x o o o , . # x ~ ~ O O O O ~ ~ x # . , o o o x x o ~ , 
+, o o o # # o o , , , ~ o # # # # # # o ~ , , , o o # # o o o , 
+, , o o # # # o , o ~ ~ ~ # # # # # # ~ ~ ~ o , o # # # o o , , 
+. , , o # # , , , o o # # # # # # # # # # o o , , , # # o , , . 
+. . , , , , , . , o o o # # # # # # # # o o o , . , , , , , . . 
+. . . . . . . . . , , , . , o , , o , . , , , . . . . . . . . . 
+. . . . . . D . , , , , o O O x x O O o , , , , . C . . . . . . 
+. . . . . . . , o o o O O O O O O O O O O o o o , . . . . . . . 
+x . . . . . , o o O O O O O O O O O O O O O O o o , . . . . . x 
+. . o o o , o o O O O O O O O O O O O O O O O O o o , o o o . . 
+. o O O O o O O O O O O O @ O O O O @ O O O O O O O o O O O o . 
+, o ~ O O O O # # # O O O O O o o O O O O O # # # O O O O ~ o , 
+, ~ ~ ~ O O O # # # O O O O o . . o O O O O # # # O O O ~ ~ ~ , 
+o o O @ O O O O # # O O O o , . . , o O O O # # O O O O @ O o o 
+total ore 77608   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m15  4 players  28x40  seed 16 =====
+@ . . o o o . . . . . . . . . . . . . . . . o o o . . @ 
+. . o o o o o . . # . . . . . . . . # . . o o o o o . . 
+. x o O O o o x . # # . . . . . . # # . x o o O O o x . 
+. . o o o o o . . . . . . . . . . . . . . o o o o o . . 
+. . . o o o . . . . . . . . . . . . . . . . o o o . . . 
+. . . . . , . . . . . . . . . . . . . . . . , . . . . . 
+. . . . . . . . . . . . . # # . . . . . . . . . . . . . 
+. . . . . . A . , , , x . # # . x , , , . B . . . . . . 
+, . . . . . . , , o x , # # # # , x o , , . . . . . . , 
+. # # # . . . , o o o # # # # # # o o o , . . . # # # . 
+, # # # . . . , o o o , # # # # , o o o , . . . # # # , 
+o @ # o o , . . # , , . # # # # . , , # . . , o o # @ o 
+O O O O O o o # # # . . . # # . . . # # # o o O O O O O 
+O O O O O o # # # # . . . . . . . . # # # # o O O O O O 
+O O O O O # # # # # . . . x x . . . # # # # # O O O O O 
+O O O O O # # # # # . , o O O o , . # # # # # O O O O O 
+O O O O , # # # # . o O ~ ~ ~ ~ O o . # # # # , O O O O 
+O O x o . . # # . o O O O O O O O O o . # # . . o x O O 
+O O , . . . . . . O O ~ ~ ~ ~ ~ ~ O O . . . . . . , O O 
+. , . . . . ~ . . O O O ~ O O ~ O O O . . ~ . . . . , . 
+. , . . . . ~ . . O O O ~ O O ~ O O O . . ~ . . . . , . 
+O O , . . . . . . O O ~ ~ ~ ~ ~ ~ O O . . . . . . , O O 
+O O x o . . # # . o O O O O O O O O o . # # . . o x O O 
+O O O O , # # # # . o O ~ ~ ~ ~ O o . # # # # , O O O O 
+O O O O O # # # # # . , o O O o , . # # # # # O O O O O 
+O O O O O # # # # # . . . x x . . . # # # # # O O O O O 
+O O O O O o # # # # . . . . . . . . # # # # o O O O O O 
+O O O O O o o # # # . . . # # . . . # # # o o O O O O O 
+o @ # o o , . . # , , . # # # # . , , # . . , o o # @ o 
+, # # # . . . , o o o , # # # # , o o o , . . . # # # , 
+. # # # . . . , o o o # # # # # # o o o , . . . # # # . 
+, . . . . . . , , o x , # # # # , x o , , . . . . . . , 
+. . . . . . D . , , , x . # # . x , , , . C . . . . . . 
+. . . . . . . . . . . . . # # . . . . . . . . . . . . . 
+. . . . . , . . . . . . . . . . . . . . . . , . . . . . 
+. . . o o o . . . . . . . . . . . . . . . . o o o . . . 
+. . o o o o o . . . . . . . . . . . . . . o o o o o . . 
+. x o O O o o x . # # . . . . . . # # . x o o O O o x . 
+. . o o o o o . . # . . . . . . . . # . . o o o o o . . 
+@ . . o o o . . . . . . . . . . . . . . . . o o o . . @ 
+total ore 64132   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m16  4 players  28x40  seed 42 =====
+~ ~ ~ o ~ ~ O o o o O o o o o o o O o o o O ~ ~ o ~ ~ ~ 
+. # # o O O O O o o O o o o o o o O o o O O O O o # # . 
+# # # # O O O O o @ # # # # # # # # @ o O O O O # # # # 
+# # # # # O O o ~ ~ # # # # # # # # ~ ~ o O O # # # # # 
+# # # # # # # , , . # # # # # # # # . , , # # # # # # # 
+# # # # o o . # . . # # # # # # # # . . # . o o # # # # 
+# # # . . . . . . . # # # # # # # # . . . . . . . # # # 
+. # # . . A . . . . # # # # # # # # . . . . B . . # # . 
+. . # . . . . . . # # # # # # # # # # . . . . . . # . . 
+. . . . . . . . . , # # # # # # # # , . . . . . . . . . 
+~ ~ . # . . . . , o o # # # # # # o o , . . . . # . ~ ~ 
+. . . # . . . . , o o o # # # # o o o , . . . . # . . . 
+x . . # # # . # # o o o # # # # o o o # # . # # # . . x 
+. . . # # # # # # # , , # # # # , , # # # # # # # . . . 
+. . # # # # # # # # x . # # # # . x # # # # # # # # . . 
+o # # # # # # # # # , o # # # # o , # # # # # # # # # o 
+@ o # # . . . o o o O O O # # O O O o o o . . . # # o @ 
+o o o . . o o O o O O O x O O x O O O o O o o . . o o o 
+o o , . o O ~ O O # # O O O O O O # # O O ~ O o . , o o 
+o x x . O O ~ ~ # # # O O O O O O # # # ~ ~ O O . x x o 
+o x x . O O ~ ~ # # # O O O O O O # # # ~ ~ O O . x x o 
+o o , . o O ~ O O # # O O O O O O # # O O ~ O o . , o o 
+o o o . . o o O o O O O x O O x O O O o O o o . . o o o 
+@ o # # . . . o o o O O O # # O O O o o o . . . # # o @ 
+o # # # # # # # # # , o # # # # o , # # # # # # # # # o 
+. . # # # # # # # # x . # # # # . x # # # # # # # # . . 
+. . . # # # # # # # , , # # # # , , # # # # # # # . . . 
+x . . # # # . # # o o o # # # # o o o # # . # # # . . x 
+. . . # . . . . , o o o # # # # o o o , . . . . # . . . 
+~ ~ . # . . . . , o o # # # # # # o o , . . . . # . ~ ~ 
+. . . . . . . . . , # # # # # # # # , . . . . . . . . . 
+. . # . . . . . . # # # # # # # # # # . . . . . . # . . 
+. # # . . D . . . . # # # # # # # # . . . . C . . # # . 
+# # # . . . . . . . # # # # # # # # . . . . . . . # # # 
+# # # # o o . # . . # # # # # # # # . . # . o o # # # # 
+# # # # # # # , , . # # # # # # # # . , , # # # # # # # 
+# # # # # O O o ~ ~ # # # # # # # # ~ ~ o O O # # # # # 
+# # # # O O O O o @ # # # # # # # # @ o O O O O # # # # 
+. # # o O O O O o o O o o o o o o O o o O O O O o # # . 
+~ ~ ~ o ~ ~ O o o o O o o o o o o O o o o O ~ ~ o ~ ~ ~ 
+total ore 45084   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m17  4 players  44x28  seed 132 =====
+O O o o o o o o o o o . . . , x o ~ ~ , , # # , , ~ ~ o x , . . . o o o o o o o o o O O 
+O O O # # o , o o o , . # # x o O O O o o # # o o O O O o x # # . , o o o , o # # O O O 
+O O # # # # , , o , . # # # o o O O O O O # # O O O O O o o # # # . , o , , # # # # O O 
+O O O # # O o , . . . # # x o O O O O O O O O O O O O O O o x # # . . . , o O # # O O O 
+O O O O O o o , . . . . # o O O O # O O O O O O O O # O O O o # . . . . , o o O O O O O 
+O O O O x o o , , A . . # o O O O # x O O O O O O x # O O O o # . . B , , o o x O O O O 
+o o o o O o # , . . . . o o o O O O O @ O # # O @ O O O O o o o . . . . , # o O o o o o 
+o o o o o # # # . . . . , x O O ~ O o o # # # # o o O ~ O O x , . . . . # # # o o o o o 
+, o o o # # # . . . . . , O O O ~ ~ o # # # # # # o ~ ~ O O O , . . . . . # # # o o o , 
+. , , # # # # . . . . . , o x o o . . , # O O # , . . o o x o , . . . . . # # # # , , . 
+@ . . . # # # # # # . . , o o , , . o O O O O O O o . , , o o , . . # # # # # # . . . @ 
+. , . . . # # # # # # . . , , , . , O O O O O O O O , . , , , . . # # # # # # . . . , . 
+. . . x . . . x # # # # . . . . . o O O O O O O O O o . . . . . # # # # x . . . x . . . 
+. , . . . . . . . # # # # # # x . o O O O x x O O O o . x # # # # # # . . . . . . . , . 
+. , . . . . . . . # # # # # # x . o O O O x x O O O o . x # # # # # # . . . . . . . , . 
+. . . x . . . x # # # # . . . . . o O O O O O O O O o . . . . . # # # # x . . . x . . . 
+. , . . . # # # # # # . . , , , . , O O O O O O O O , . , , , . . # # # # # # . . . , . 
+@ . . . # # # # # # . . , o o , , . o O O O O O O o . , , o o , . . # # # # # # . . . @ 
+. , , # # # # . . . . . , o x o o . . , # O O # , . . o o x o , . . . . . # # # # , , . 
+, o o o # # # . . . . . , O O O ~ ~ o # # # # # # o ~ ~ O O O , . . . . . # # # o o o , 
+o o o o o # # # . . . . , x O O ~ O o o # # # # o o O ~ O O x , . . . . # # # o o o o o 
+o o o o O o # , . . . . o o o O O O O @ O # # O @ O O O O o o o . . . . , # o O o o o o 
+O O O O x o o , , D . . # o O O O # x O O O O O O x # O O O o # . . C , , o o x O O O O 
+O O O O O o o , . . . . # o O O O # O O O O O O O O # O O O o # . . . . , o o O O O O O 
+O O O # # O o , . . . # # x o O O O O O O O O O O O O O O o x # # . . . , o O # # O O O 
+O O # # # # , , o , . # # # o o O O O O O # # O O O O O o o # # # . , o , , # # # # O O 
+O O O # # o , o o o , . # # x o O O O o o # # o o O O O o x # # . , o o o , o # # O O O 
+O O o o o o o o o o o . . . , x o ~ ~ , , # # , , ~ ~ o x , . . . o o o o o o o o o O O 
+total ore 76516   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m18  4 players  44x28  seed 127 =====
+o @ o o , . . . . x . . . . . . . . . . . . . . . . . . . . . . . . x . . . . , o o @ o 
+o o O o o , . . . . , . . . x . . . . x . . . . x . . . . x . . . , . . . . , o o O o o 
+O ~ O o # # . . . . . # . , , , , , x . . . . . . x , , , , , . # . . . . . # # o O ~ O 
+~ ~ ~ o # o . . . . # # , o o o o o o o . # # . o o o o o o o , # # . . . . o # o ~ ~ ~ 
+o o O o # , . A . , . , o o x ~ ~ O O O # # # # O O O ~ ~ x o o , . , . B . , # o O o o 
+o o O O # , . . . . . o O @ O ~ O ~ O O o # # o O O ~ O ~ O @ O o . . . . . , # O O o o 
+o o O O o , . , . , , o O O O O ~ ~ O O o o o o O O ~ ~ O O O O o , , . , . , o O O o o 
+o o o o o o , . . . , o x O # # # ~ O O o , , o O O ~ # # # O x o , . . . , o o o o o o 
+, o o o o o , . . . # # O O O O # # O O o . . o O O # # O O O O # # . . . , o o o o o , 
+x o o o o o , . , . # # O x O ~ O O O o o o o o o O O O ~ O x O # # . , . , o o o o o x 
+. # # o o , . , x , . # # # ~ ~ O x O O O O O O O O x O ~ ~ # # # . , x , . , o o # # . 
+. # # , , . , o o o , # # # O O # O O O O O O O O O O # O O # # # , o o o , . , , # # . 
+. . . , . . , o o o , # # O O O O # O O O O O O O O # O O O O # # , o o o , . . , . . . 
+. . . # . . , o O o , # # O O O O # O O O O O O O O # O O O O # # , o O o , . . # . . . 
+. . . # . . , o O o , # # O O O O # O O O O O O O O # O O O O # # , o O o , . . # . . . 
+. . . , . . , o o o , # # O O O O # O O O O O O O O # O O O O # # , o o o , . . , . . . 
+. # # , , . , o o o , # # # O O # O O O O O O O O O O # O O # # # , o o o , . , , # # . 
+. # # o o , . , x , . # # # ~ ~ O x O O O O O O O O x O ~ ~ # # # . , x , . , o o # # . 
+x o o o o o , . , . # # O x O ~ O O O o o o o o o O O O ~ O x O # # . , . , o o o o o x 
+, o o o o o , . . . # # O O O O # # O O o . . o O O # # O O O O # # . . . , o o o o o , 
+o o o o o o , . . . , o x O # # # ~ O O o , , o O O ~ # # # O x o , . . . , o o o o o o 
+o o O O o , . , . , , o O O O O ~ ~ O O o o o o O O ~ ~ O O O O o , , . , . , o O O o o 
+o o O O # , . . . . . o O @ O ~ O ~ O O o # # o O O ~ O ~ O @ O o . . . . . , # O O o o 
+o o O o # , . D . , . , o o x ~ ~ O O O # # # # O O O ~ ~ x o o , . , . C . , # o O o o 
+~ ~ ~ o # o . . . . # # , o o o o o o o . # # . o o o o o o o , # # . . . . o # o ~ ~ ~ 
+O ~ O o # # . . . . . # . , , , , , x . . . . . . x , , , , , . # . . . . . # # o O ~ O 
+o o O o o , . . . . , . . . x . . . . x . . . . x . . . . x . . . , . . . . , o o O o o 
+o @ o o , . . . . x . . . . . . . . . . . . . . . . . . . . . . . . x . . . . , o o @ o 
+total ore 82568   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m19  4 players  48x32  seed 82 =====
+o o o o o o o . . , o o o o o o o , . . . , . , , . , . . . , o o o o o o o , . . o o o o o o o 
+o o o O # # # # # , o o o o o # # , . . x ~ . . . . ~ x . . , # # o o o o o , # # # # # O o o o 
+. o o # # # # # # # o o o o # # # # @ , o ~ ~ . . ~ ~ o , @ # # # # o o o o # # # # # # # o o . 
+. . # # # # . # . . , , o # # # # # o o o o , . . , o o o o # # # # # o , , . . # . # # # # . . 
+. # # # # . . . . . . , , # # # # # o o o x o , , o x o o o # # # # # , , . . . . . . # # # # . 
+. # # # . . . . . A . . . # # # # o O O o o o , , o o o O O o # # # # . . . B . . . . . # # # . 
+. # # # . . . . . . . , , # # # O O O O O o o , , o o O O O O O # # # , , . . . . . . . # # # . 
+. # # , . . . . . . , o o o o o O O O O O O o , , o O O O O O O o o o o o , . . . . . . , # # . 
+. # # . . . . . # . , o x o o o O O x O @ O o , , o O @ O x O O o o o x o , . # . . . . . # # . 
+. # # . ~ , . # # # , o o o o o O x O O O O o . . o O O O O x O o o o o o , # # # . , ~ . # # . 
+, # # # ~ , # # # # . , , , # # O O O O ~ o o . . o o ~ O O O O # # , , , . # # # # , ~ # # # , 
+o # # # # # # # # . . o o o # # # O O o ~ ~ O O O O ~ ~ o O O # # # o o o . . # # # # # # # # o 
+o o # # # # # # . . o o O O O # # # O o O O O O O O O O o O # # # O O O o o . . # # # # # # o o 
+x o o # # # # # . o o O O O O # # # o O O O O O O O O O O o # # # O O O O o o . # # # # # o o x 
+o o o , # # # # . o o O O O O # # # o O O O O O O O O O O o # # # O O O O o o . # # # # , o o o 
+o O o . # # # # . o O ~ ~ ~ # # # # . o O O O O O O O O o . # # # # ~ ~ ~ O o . # # # # . o O o 
+o O o . # # # # . o O ~ ~ ~ # # # # . o O O O O O O O O o . # # # # ~ ~ ~ O o . # # # # . o O o 
+o o o , # # # # . o o O O O O # # # o O O O O O O O O O O o # # # O O O O o o . # # # # , o o o 
+x o o # # # # # . o o O O O O # # # o O O O O O O O O O O o # # # O O O O o o . # # # # # o o x 
+o o # # # # # # . . o o O O O # # # O o O O O O O O O O o O # # # O O O o o . . # # # # # # o o 
+o # # # # # # # # . . o o o # # # O O o ~ ~ O O O O ~ ~ o O O # # # o o o . . # # # # # # # # o 
+, # # # ~ , # # # # . , , , # # O O O O ~ o o . . o o ~ O O O O # # , , , . # # # # , ~ # # # , 
+. # # . ~ , . # # # , o o o o o O x O O O O o . . o O O O O x O o o o o o , # # # . , ~ . # # . 
+. # # . . . . . # . , o x o o o O O x O @ O o , , o O @ O x O O o o o x o , . # . . . . . # # . 
+. # # , . . . . . . , o o o o o O O O O O O o , , o O O O O O O o o o o o , . . . . . . , # # . 
+. # # # . . . . . . . , , # # # O O O O O o o , , o o O O O O O # # # , , . . . . . . . # # # . 
+. # # # . . . . . D . . . # # # # o O O o o o , , o o o O O o # # # # . . . C . . . . . # # # . 
+. # # # # . . . . . . , , # # # # # o o o x o , , o x o o o # # # # # , , . . . . . . # # # # . 
+. . # # # # . # . . , , o # # # # # o o o o , . . , o o o o # # # # # o , , . . # . # # # # . . 
+. o o # # # # # # # o o o o # # # # @ , o ~ ~ . . ~ ~ o , @ # # # # o o o o # # # # # # # o o . 
+o o o O # # # # # , o o o o o # # , . . x ~ . . . . ~ x . . , # # o o o o o , # # # # # O o o o 
+o o o o o o o . . , o o o o o o o , . . . , . , , . , . . . , o o o o o o o , . . o o o o o o o 
+total ore 83136   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)
+
+===== m20  4 players  48x32  seed 213 =====
+o o o . . ~ . x . . . . . x . . . x . . x o ~ ~ ~ ~ o x . . x . . . x . . . . . x . ~ . . o o o 
+o o o . ~ ~ ~ . . . . . . . x . . . . o o o o # # o o o o . . . . x . . . . . . . ~ ~ ~ . o o o 
+o o . . . # # . . . . . . . . . . . . o x O # # # # O x o . . . . . . . . . . . . # # . . . o o 
+o o o , # # # . . , . . . x ~ . # # # , o O # # # # O o , # # # . ~ x . . . , . . # # # , o o o 
+O O O O o # # . . . . . . . ~ # # # # # # # # # # # # # # # # # # ~ . . . . . . . # # o O O O O 
+O O O O O o , . . . . . . . ~ . # # # # # # # # # # # # # # # # . ~ . . . . . . . , o O O O O O 
+O O O O O o o . A . . # . . . . . # # # # # # # # # # # # # # . . . . . # . . B . o o O O O O O 
+O O O O O o o , . . . , . . . . . # # # # # # # # # # # # # # . . . . . , . . . , o o O O O O O 
+O O O x # # # , . . o , , . x . . . , o , # # # # # # , o , . . . x . , , o . . , # # # x O O O 
+O @ O O # # # . . , o o o , . . . x @ ~ o # # # # # # o ~ @ x . . . , o o o , . . # # # O O @ O 
+o O O O O # # . . o o o o , . . , # # ~ ~ o # # # # o ~ ~ # # , . . , o o o o . . # # O O O O o 
+, o O O O o , , . , o o o o . . # # # ~ o O O # # O O o ~ # # # . . o o o o , . , , o O O O o , 
+, , o O o o o , , . , , , . . # # # # o O O O O O O O O o # # # # . . , , , . , , o o o O o , , 
+, o o o o o o o , . . . . . # # # # o o O O O O O O O O o o # # # # . . . . . , o o o o o o o , 
+, o O O O O o o , . . . . # # # # # o O O O O O O O O O O o # # # # # . . . . , o o O O O O o , 
+, x O O O O O o , . . , . # # # # # . O O O O O O O O O O . # # # # # . , . . , o O O O O O x , 
+, x O O O O O o , . . , . # # # # # . O O O O O O O O O O . # # # # # . , . . , o O O O O O x , 
+, o O O O O o o , . . . . # # # # # o O O O O O O O O O O o # # # # # . . . . , o o O O O O o , 
+, o o o o o o o , . . . . . # # # # o o O O O O O O O O o o # # # # . . . . . , o o o o o o o , 
+, , o O o o o , , . , , , . . # # # # o O O O O O O O O o # # # # . . , , , . , , o o o O o , , 
+, o O O O o , , . , o o o o . . # # # ~ o O O # # O O o ~ # # # . . o o o o , . , , o O O O o , 
+o O O O O # # . . o o o o , . . , # # ~ ~ o # # # # o ~ ~ # # , . . , o o o o . . # # O O O O o 
+O @ O O # # # . . , o o o , . . . x @ ~ o # # # # # # o ~ @ x . . . , o o o , . . # # # O O @ O 
+O O O x # # # , . . o , , . x . . . , o , # # # # # # , o , . . . x . , , o . . , # # # x O O O 
+O O O O O o o , . . . , . . . . . # # # # # # # # # # # # # # . . . . . , . . . , o o O O O O O 
+O O O O O o o . D . . # . . . . . # # # # # # # # # # # # # # . . . . . # . . C . o o O O O O O 
+O O O O O o , . . . . . . . ~ . # # # # # # # # # # # # # # # # . ~ . . . . . . . , o O O O O O 
+O O O O o # # . . . . . . . ~ # # # # # # # # # # # # # # # # # # ~ . . . . . . . # # o O O O O 
+o o o , # # # . . , . . . x ~ . # # # , o O # # # # O o , # # # . ~ x . . . , . . # # # , o o o 
+o o . . . # # . . . . . . . . . . . . o x O # # # # O x o . . . . . . . . . . . . # # . . . o o 
+o o o . ~ ~ ~ . . . . . . . x . . . . o o o o # # o o o o . . . . x . . . . . . . ~ ~ ~ . o o o 
+o o o . . ~ . x . . . . . x . . . x . . x o ~ ~ ~ ~ o x . . x . . . x . . . . . x . ~ . . o o o 
+total ore 74264   (A,B.. vaults  # rock  x mine  ~ oil  @ portal  O/o/, ore)

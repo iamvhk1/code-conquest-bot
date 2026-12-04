@@ -1,0 +1,292 @@
+# Code Conquest bot: plan and status
+
+Last updated: 2026-12-04
+
+Prelims: Dec 4–10 2026 (1v1, Elo-paired). Finals: Jan 4 2027 (free-for-all, probably 4 players).
+
+Status: ✅ done · 🔨 in progress · ⏳ next · 💤 later · ❌ dropped
+
+---
+
+## Current state
+
+- **Bot:** [mybot/](mybot/) runs the shared core, the **combat layer** ([mybot/combat.py](mybot/combat.py)) and the **economy** ([mybot/economy.py](mybot/economy.py)): ore fields ranked per map, Miners assigned to fields, Miner → Carrier relay. Standards still mine the nearest ore when not fighting. It buys SENSOR level 1 against mines, and ARMOR once fighting starts.
+- **Latest benchmark** (20 maps × both seats):
+
+| Opponent | Record | Avg bank (us vs them) | Avg lead | Timeouts | Crashes | Engine warnings |
+|---|---|---|---|---|---|---|
+| Python starter | **40 W / 0 L (100%)** | 10,734 vs 2,878 | **7,856** | 0 | 0 | 11 |
+| C++ starter | **40 W / 0 L (100%)** | 9,934 vs 2,398 | **7,536** | 0 | 0 | 39 (38 = enemies on portal exits we can't see) |
+| 4-player (us vs Python, Python, C++) on m01, m03, m06 | **1st in all 3** | 11,569–14,608 vs < 220 for everyone else | n/a | 0 | 0 | 0–1 per game |
+
+- **Slowest turn:** 57 ms (limit 250 ms).
+- The starter bots are weak opponents. Real teams will fight and plan better, so these numbers overstate our strength.
+- **Upload:** one version uploaded on Dec 4, 5:59 pm (active, status **queued**). That version has **none of: cargo handoff, combat layer, SENSOR, relay**. The current `dist/mybot.zip` has all of them: upload it and press **Make active**.
+  - Upload statuses on the site: queued → compiling → ready (or failed). The leaderboard is updated by hand after each round.
+
+---
+
+## Decisions and strategy (and why)
+
+Each entry: the decision, the reason, and the evidence behind it. Newest decisions are at the bottom of each group.
+
+### Overall game plan
+| Decision | Why | Evidence |
+|---|---|---|
+| **Economy first; aggression later and only when conditions are right** | The bank is both score and money, and every turn rovers spend away from mining is lost income | Rules analysis |
+| **No early rush** with the starting rovers | Vaults are 32–48 steps apart (avg 39), so a rush arrives around turns 35–50 against a turret, with defenders already home and no economy behind it | Walking distances computed for all 20 maps |
+| **Starting bot = mine close to home + convoy to contested fields** (your ideas 1 and 3 in [implementations.md](implementations.md)) | A Miner handing ore to Carriers makes about 16 ore per turn; a Standard walking its ore home makes about 1.3 | Cargo/mining-rate maths |
+| **Siege later as a phase that switches on** (your idea 4): camp on the enemy vault **and raid**, not just camp | Blocking spawns doesn't lower their bank (they deposit from adjacent tiles and stop spending); raiding takes up to 25 per turn, a 50-point swing | Engine rules ([game.hpp](Engine/engine/game.hpp)) |
+| Siege details: rotate campers without a gap, never let one die on the vault, pass loot along a chain of rovers to a Carrier at distance 3, ARMOR first | Turret fires before spawns, so a death on the vault lets them spawn that turn; transfers resolve in giver-id order, so chains work in one turn | Engine source |
+| **End-of-game raid** is the clearest win for raiding | Ore taken from their bank in the last turns counts even if the raider never gets home | Ranking rules |
+| **Luring enemies onto mines: dropped** (your idea 2) | Unreliable (we don't control their moves), only 60 damage, no bounty; the passive form is free | n/a |
+| **4-player finals:** handle `players = 4`; be careful with raids | Attacking one opponent lets the other two grow | Rules |
+
+### Map knowledge
+| Decision | Why | Evidence |
+|---|---|---|
+| **Precompute all 20 tournament maps** with the engine's own generator and recognise the map at game start | The maps are public and deterministic | All 20 match `maps.json` exactly; 120/120 seats identified by turn 1 |
+| **Use terrain, oil, portals and starting ore** from the stored maps | Arguably public information; pathing plans around oil and through portals from turn 1 | n/a |
+| **Hidden mine positions from the stored maps: off** | Hidden by design; the conduct rules allow disqualification for exploits. Ask the organisers first | n/a |
+| **Don't precompute whole-game move plans**, only the opening (later) | The opponent, fog of war and simultaneous moves make a fixed plan wrong by mid-game; a full path table per map would exceed the 2 MB limit; live BFS takes a few ms | Size and timing checks |
+| **Mines: SENSOR level 1 instead of a Scout**, and mirror every mine we find | SENSOR protects every rover everywhere for 150; a Scout only covers where it walks and costs about 400–600 of lead | Benchmark: mine hits 9 → 2 per game with the same lead (see "Finding mines") |
+
+### Engineering
+| Decision | Why |
+|---|---|
+| **Python bot**, structured as `core/` (shared) + `strategy.py` + `combat.py` | Fastest to iterate; the 250 ms turn limit is no problem (slowest turn is 28 ms) |
+| **Shared core first, then the offline tools and the strategy on top** | The opening optimiser needs the same movement/mining code as the bot, so nothing is written twice |
+| **Every command is checked against the engine's rules before sending** | An engine warning means a wasted action; warnings went from 84 to about 19 per 80 games |
+| **Every change is benchmarked** on all 20 maps × both seats against both starters, and kept only if the results support it | Avoids guessing; e.g. the Scout idea was measured and rejected |
+| **Engine and tests run in WSL** | Windows Application Control blocks newly compiled `.exe` files; the engine needs Linux anyway |
+| **Submit early, keep improving** | The active submission can be switched at any time; prelims run Dec 4–10 |
+
+### Movement and teamwork
+| Decision | Why | Evidence |
+|---|---|---|
+| **Plan all moves together** (repeated passes, loaded rovers first, idle teammates nudged aside, sidesteps when blocked) | Planning one rover at a time gridlocked about 25 rovers in a corridor | m01 deposits 6,425 → 13,008 |
+| **Tiles our rovers stand on cost extra in pathing** | Rovers route around a pack instead of queuing behind it | Fixed the portal-pocket jam |
+| **Detect bounced moves and avoid that tile next turn** | The engine bounces silently; we were stuck in an endless bounce with an enemy for 9+ turns | m04 portal-exit cases |
+| **Cargo handoff in head-on deadlocks** | The engine never lets two rovers swap places; handing over the cargo swaps their roles instead | m02: 1,554 mined / lost → 7,944 mined / won 2,321–116 |
+| **Next: real teamwork** (roles, assigned fields, Miner–Carrier relay, escorts tied to Miners, group hunting) | Today rovers coordinate only within a turn; everyone takes the nearest ore and Standards arrive one at a time | Teamwork assessment below |
+| **Always send exact transfer amounts** | Without one the engine gives "all that fits" in giver-id order, so one giver could fill a Carrier and starve another we'd planned | "target is full" warnings 29 → 0 |
+
+### Economy
+| Decision | Why | Evidence |
+|---|---|---|
+| **Relay first, convoy as a separate next step** | Measure each change on its own; the convoy needs field groups to exist first. Watched losses specifically in case stationary Miners get picked off | Rovers lost per game 2.2 → 2.3 (no real change) |
+| **Fields built around ore peaks**, not connected ore regions | Low-ore tiles connect across the whole map, which produced one giant field; the generator places ore as round clusters around centres | m06: one 40,884-ore "field" → separate clusters |
+| **Rank fields by ore per turn per rover**, not total ore | Rovers are capped at 40; ranking by total sent 7 Miners to a big field 15 steps away, tying down 27–30 Carriers while near fields stayed empty | Per-rover maths: relay at 3 steps 8.5, at 15 steps 4.0 |
+| **Relay from about 3 steps out**, not 7 | A Miner handing over (1 turn) plus Carriers beats a Miner walking home from ~3 steps | Same maths |
+| **Spawn to keep the Miner/Carrier mix right from the start**; send Miners to a far field only if it has the Carriers | Carriers spawned late meant 29 Miners and 9 of 58 Carriers once the 40-rover cap was hit | m06 debug |
+| **Miners wait for a Carrier only if one is within 8 tiles**, at most 6 turns | Waiting for Carriers that never came left up to 24 of 40 rovers idle | m06 debug |
+| **Release surplus Miners and Carriers** when fields shrink | Fields drift as they're mined; groups ended up with 9 Miners for 4 slots | m06 debug |
+| **Economy floor:** fewer than 2 Miners (4 from turn 75) → buy a Miner before anything else, saving up if needed | m02 seat 1 had zero Miners from turn 125 (Carriers can't mine) and earned nothing for 175 turns | m02 death spiral |
+| **Defence capped by the economy:** Standards ≤ max(3, Miners) | m02: 15 Standards vs 7 Miners bought; Miners never above 2 | m02 spending timeline |
+| **Contested = the enemy's real path (portals, oil) is about as short as ours**, not straight-line distance | The m02 centre field sits on the raid path but counted as "ours" | m02 |
+| **Fields lose rank for each recent death there** (×0.7 per death, 50 turns) | Stop feeding Miners into the raid path; on m02 Miners moved to the top-right corner via the portal | m02 debug: fields re-ranked after 2 deaths |
+| **Buy DRILL when it pays back within 30 turns; CARGO once we run 6 / 12 / 20 Carriers** | DRILL gives Miners +10/turn per level (20 → 30, +50%); CARGO gives Carriers +90 (a third fewer needed). We bought neither before | m10: mined 8,000–9,600 → 11,400–12,500 |
+| **Carriers also serve the guards' ore** | Guards mine too; their ore needs hauling | Design |
+| **Outer ring** (your design): from turn 50 with 6+ Miners, 2 Standards per post on the enemy's path to our fields (up to 3 posts), attacking and looting within 6 tiles; defence cap 1.5× Miners. Kept, but it isn't doing much yet | Stop raiders before they reach Miners. First version started on raids alone and starved m10 of Miners (2–4 all game), so it now waits for the economy | 200 games each: avg lead 3,748 → 3,754 (neutral); +7 wins vs raiders; Miner deaths unchanged, probably because it rarely switches on when we're raided |
+| **Bodyguards from the start for every Miner** (not only after a threat), and a guard never waits at a rally point away from its Miner | Threat-only pairing came too late (raiders arrived before the guards), and the rally order pulled guards away | Your m02 screenshot, t54–62 |
+| **Guards also fight enemies next to themselves; nobody walks away from a fighting teammate within 3 tiles; pairs are redone when the Miner moves far; a guard whose Miner dies hunts for 10 turns** | A guard walked through a portal to its far-away Miner while its teammate lost a duel 2 tiles away | Your m02 screenshot, t151–153 |
+| **Ring grows with the economy (1 post per 3 Miners) and picks its Standards first** | At "6+ Miners" it never switched on in raided games (m02 peaked at 4); then its post stayed empty because bodyguards took every Standard | m02 heavy: ring staffed from turn 100 at the portal entrance; 784–3,418 → 2,160–2,313 |
+| **Healthy Miners step in beside their fighting guard; a worker one hit from death flees** | Guard lost a 1-on-1 while its Miner mined 3 tiles away (that Miner had 20 HP, so it was right to leave) | Your m02 screenshot, t59–63 |
+| **Carriers never fight, they only haul** (your call) | Carriers pulled into fights stop hauling | Decision |
+| **Trade-off measured (16 games):** always-on guards + ring: vs raider avg lead −3,265 → −2,306; vs Python 9,747 → 6,605 (mined −3,500) | Guards and ring take money from Miners/Carriers when nobody raids | Open decision: adaptive switch (lean until the first enemy Standard is seen on our half) |
+| **Adaptive defence** (your call): lean economy (guards only on threatened fields, no ring) until the first enemy Standard is seen on our half, then every Miner gets a bodyguard and the ring is up for the rest of the game | Always-on guards + ring cost ~3,100 vs Python and gained ~960 vs the raider | 16 games: vs Python lead **10,210** (morning 9,747, always-on 6,605); vs raider −2,970 (morning −3,265, always-on −2,306) |
+| **Trigger stays "on our half"** | Tried firing earlier (4 tiles before the middle line, or within 8 of our Miners): only 1–2 turns earlier vs raiders, because we can't see them sooner, but much earlier vs Python's wandering Standards | vs Python 10,210 → 8,107 with the earlier trigger. m02 vs raider is still lost badly: the switch fires at turn 59–77, when raiders are already on our centre field |
+| **End of game: crowd-aware head-home margin, clear the deposit tiles, hand cargo in to a teammate on a deposit tile** | Deposits only happen within 1 tile of the vault; 1,200–1,600 ore per game was still carried at turn 300 | Leftover 1,186 → 712 (raider), 1,630 → 715 (Python); margins of 5 or 8 cost more mining than they saved |
+
+### Combat
+| Decision | Why | Evidence |
+|---|---|---|
+| **Fight back**: focus fire, finishing blows, Miners join only when the group wins, idle rovers next to an enemy attack, outnumbered Miners step away | We out-mined the C++ starter but lost on combat; on m04 all 82 losses were in our own half, 55 of them standing still | C++: 65% → 100%; m04: lost 82 rovers → killed 58, won 10,176–4 |
+| **Standards defend our zone** (our half or near our workers) but never chase into an enemy turret's range | Enemies come for our ore once theirs runs out (around turn 100–150) | C++ bot source + replays |
+| **Spawn Standards while enemy fighters are around** (seen + 2), otherwise Miners; **ARMOR up to level 2 once fighting starts** | Replacing dead Miners drained our bank (82 spawned on m04); ARMOR heals every rover by 40 per level | m04 analysis |
+| **Avoid ore next to enemy Standards, and where ours died recently** unless guarded; collect dropped coins | Stop feeding Miners into a field where they keep dying | m04 analysis |
+| **Escorts react to enemies** instead of always travelling with Miners | Saves ore early; most of the game has no enemy nearby | Plan |
+| **Test against a raider, not just the starters** ([tools/bots/raider](tools/bots/raider), plus `raider_light` 3 from turn 60 and `raider_heavy` 8 from turn 30) | The starter bots never raid, so they can't show whether defence works. The raider is our own v1 bot plus Standards that hunt our workers anywhere | v1 vs raider only 21–19; both sides lose ~2,500 of bank to the war |
+| **Per-field escorts (first version): dropped** | Escorts stood next to "the most exposed Miner", not the one attacked, and were taken away from the hunters | Escorts only: 8–32 vs raider, lead −1,989 |
+| **Group hunting:** go in only when the hunters arriving together out-fight the enemies at the target (attack × HP, Lanchester), otherwise wait at a rally ring 3 tiles out; rovers already fighting count | Standards used to arrive one at a time | Kill ratio on Standards 1.33 → 1.45 (not a big change on its own) |
+| **Rovers that are attacking count as walls in pathing** | A Standard bounced for 4 turns next to a 1-on-1 duel because its path ran through the teammate fighting there | m01 replay, t80–84 |
+| **Only real fighters count when a worker decides to flee** (Standards, plus workers already attacking) | Counting Carriers and the Miner itself made Miners keep mining next to raiders until they died | m02: Miner mined beside a raider 4 turns and died; m02 seat 0 then went from 309–5,280 lost to 3,124–1,048 won |
+| **Bodyguard pairs: one Standard per Miner on threatened fields** (your design). The guard mines next to its Miner, the Miner hits back when its guard is fighting, nearby guards join a fight within 6 tiles and return. Threatened = enemy seen or death in the last 40 turns, or contested | One Standard + one Miner beat a single raider even with ARMOR 2 (5,400 vs 3,600). A guard that mines keeps the pair at ~30 ore/turn | m02 replays: every Miner death was 1 raider vs 1 Miner |
+| **Workers trust only guards within 2 tiles** | Guards 3–4 tiles away arrived after the Miner died | m10 worker deaths |
+
+---
+
+## ✅ Done
+
+| Area | What | Where |
+|---|---|---|
+| Rules | Full rules extracted from the JS-only site | [RULES.md](RULES.md) |
+| Maps | All 20 tournament maps, 2- and 4-player layouts, generated by the engine's own code and checked against `maps.json` (ore, mines, oil) | [mapdata/](mapdata/), [tools/mapgen/](tools/mapgen/) |
+| Map recognition | 120/120 seats identified by turn 1 (90 already at INIT); switches off on non-default config or a contradiction | [mybot/core/known_maps.py](mybot/core/known_maps.py) |
+| Core: world model | Remembers what it has seen; fills unseen tiles from symmetry; loads the stored map (rock, oil, portals, starting ore) | [mybot/core/world.py](mybot/core/world.py) |
+| Core: pathing | Distance fields: oil costs 2, portals jump, rock and known mines blocked, enemy turrets avoided, own rovers cost extra (route around packs) | [mybot/core/pathing.py](mybot/core/pathing.py) |
+| Core: orders | Every command checked against the engine rules before sending; vault kept free for spawns | [mybot/core/orders.py](mybot/core/orders.py) |
+| Core: movement | `plan_moves`: repeated passes, priority (loaded rovers first), nudging idle teammates, sidesteps after being blocked | [mybot/core/orders.py](mybot/core/orders.py) |
+| Core: cargo handoff | A loaded rover blocked head-on by one of ours gives it the cargo, so the two swap roles instead of trying to pass (the engine never lets rovers swap places) | [mybot/core/orders.py](mybot/core/orders.py) |
+| Core: bounce detection | Detects moves the engine silently bounced (e.g. livelock with an enemy on the same tile) and avoids that tile next turn | [mybot/core/world.py](mybot/core/world.py) |
+| Tools | `bench.py` (matches + warnings/crashes), `package.py` (upload zip + limit checks), idle opponent, `.log_commands` debug flag | [tools/](tools/) |
+| 4-player check | Runs, recognises the map, few warnings; with the combat layer it finished 1st in all three test games | n/a |
+| Combat layer | Focus fire, finishing blows, winning gang-ups, free attacks, stepping away, defence of our zone | [mybot/combat.py](mybot/combat.py) |
+| Mines | SENSOR level 1 + mirroring found mines; mine hits 9 → 2 per game | [mybot/strategy.py](mybot/strategy.py), [mybot/core/world.py](mybot/core/world.py) |
+| Economy: fields + relay | Ore fields per map (peaks, per-rover efficiency, walk or relay), Miner/Carrier assignment and spawn mix, Miner → Carrier hand-overs | [mybot/economy.py](mybot/economy.py) |
+
+### Bugs found and fixed while testing
+- **Corridor gridlock:** about 25 rovers stuck for the last 100 turns. Deposits on m01 went from 6,425 to 13,008 after the movement planner fixes.
+- **Livelock with an enemy:** both sides tried to enter the same tile every turn. Fixed by detecting bounces.
+- **Head-on deadlock (m02):** loaded rovers going home and empty rovers going out met in the 2-wide corridor below the vault; 5 rovers stuck from turn ~100 to 300. Fixed by cargo handoff: m02 seat 0 vs C++ went from 1,554 mined / lost to 7,944 mined / won 2,321–116. m08 and m17 also turned into wins.
+- **Engine warnings:** down from 84 to about 19 per 80 games. The remainder are mostly enemies standing on portal exits we can't see (not predictable).
+
+---
+
+## ⏳ Next: economy strategy (replaces the placeholder)
+
+| # | Item | Status | Details |
+|---|---|---|---|
+| 0 | **Per-map ore-field analysis** | 🔨 | Done: fields around ore peaks, total ore, path cost from our vault (oil, portals, turrets), distance to the enemy, ranked by ore per turn per rover; recomputed every turn from ore memory (stored starting ore, overwritten by what we see). Left: route chokepoints; estimate what the enemy has mined (stored ore minus their deposits). |
+| 1 | **Combat layer** | ✅ | [mybot/combat.py](mybot/combat.py): all six rules below. |
+| 2 | **Defence** | 🔨 | Done: Standards go to enemies in our zone (our half, or within 6 of our workers; never into enemy turret range); Standards spawned while enemy fighters are around (enemy fighters seen + 2); ARMOR up to level 2 once fighting starts. Left: be ready before turn ~100 (watch the enemy bank), keep one guard near the vault. |
+| 3 | **Mining logistics** | ✅ | Miners assigned to fields (spread by free slots), hand cargo to adjacent Carriers; Carriers assigned by need (rate × round trip ÷ cargo); spawn keeps the mix right; surplus released as fields shrink. vs Python: lead 5,515 → 7,856, mined 12,793 → 14,191, better in 35/40 games. vs C++: lead 5,592 → 7,536. |
+| 4 | **Mining order / protected mining** | 🔨 | Done: bodyguard pairs on threatened fields; contested by real path; fields lose rank where we die; Carriers serve guards. Being measured (see change log). Left: Carriers dying on the way through the raid zone (m02 portal entrance). |
+| 5 | **Avoiding danger** | ✅ | Workers don't head for ore within 2 of enemy Standards, or within 3 of where ours died in the last 25 turns unless a Standard is guarding it. Dropped coins are now targets too. |
+| 6 | **Spending** | 🔨 | Done: Standards vs Miners by threat, ARMOR once fighting starts, SENSOR level 1 against mines, no spawns in the last 60 turns. Left: Carriers and Scouts in the mix, DRILL early, stop spawning when a rover can't pay back before turn 300, don't keep replacing rovers that keep dying, buy SENSOR earlier. |
+| 7 | **End of game** | ✅ | Cargo banks only within 1 tile of the vault (4 tiles), so crowds queue. Done: head-home margin 3 + 1 per 4 loaded rovers; empty rovers step off deposit tiles when loaded ones are near; hand-in (a blocked loaded rover gives its cargo to a teammate on a deposit tile, banked the same turn, since transfers resolve before deposits). Leftover cargo 1,186 → 712 (raider), 1,630 → 715 (Python); bank +450–630 per game. Bigger margins tested and worse (they cost mining time). |
+| 8 | **Testing** | ⏳ | Benchmark vs both starters on all 20 maps, plus 4-player games. |
+| 9 | **Group hunting** | 🔨 Done: gather-then-engage (attack × HP), rally ring, fighting rovers count, pathing around attackers, flee towards Standards, workers hit back next to a Standard. | Standards gather and attack together instead of arriving one at a time (two arriving together kill a Standard in 3 turns; one at a time, the first can lose). Engage only when the gathered group out-hits the enemies near the target. Stepping-away Miners head towards the nearest Standard, not just out of reach. |
+| 10 | **Working as a team** | ⏳ | Turn independent rovers into a team: assigned roles (miner, carrier, escort, guard) and assigned fields instead of everyone taking the nearest ore; escorts tied to the Miners they protect; Carriers matched to Miners. Covered by items 0, 3, 4 and 9; this row tracks the overall goal. |
+
+### Order of work
+1. ✅ Per-map ore-field analysis (item 0) + Miner–Carrier relay (item 3) + field assignment
+2. 🔨 **Now:** protected mining (bodyguard pairs, item 4), group hunting (item 9), spending fixes and mining upgrades. Being benchmarked against three raiders and both starters.
+3. ⏳ **Then:** opponent tracker (their bank every turn → income, spending, lead), counter-raid on their Miners (their fields are the mirror of ours), end-of-game vault raid.
+
+Each step is benchmarked on its own.
+
+### Teamwork today (honest assessment)
+
+| | Working together now | Not yet |
+|---|---|---|
+| **Attacking** | ✅ Focus fire, fewest rovers for a finishing blow, group-wins check for joining; idle rovers next to an enemy help. | ❌ Standards hunt independently and arrive one at a time. ❌ Stepping away is individual (not towards a Standard). |
+| **Mining** | ✅ No collisions, loaded rovers have right of way, cargo handoff in deadlocks; never two on the same ore tile. ✅ Miners spread across assigned fields. ✅ Miner → Carrier relay with Carriers matched to fields. | ❌ Escorts aren't tied to Miners. ❌ Standards still mine the nearest ore on their own. |
+
+### Public map knowledge
+
+| Use | Status |
+|---|---|
+| Rock, oil, portal exits for the whole map from turn 1 (pathing plans around oil and through portals into unseen areas) | ✅ |
+| Starting ore on every tile: rovers head for ore they haven't seen; the live value replaces it once seen | ✅ |
+| Ranked ore fields per map | ✅ item 0 (economy.py) |
+| Splitting Miners and Carriers across fields from the start | ✅ item 3 |
+| Corridors and chokepoints between the vaults (where to station guards) | ⏳ item 2 |
+| Best routes and portal shortcuts to the centre and to the enemy vault | ⏳ item 4, later raids |
+| Estimating what the enemy has already mined | ⏳ item 0 |
+| Opening plan per map | 💤 opening optimiser |
+| Hidden mine positions (stored) | ⏸ off until the organisers confirm it's allowed |
+| Hidden mines found during the game | ✅ SENSOR level 1 (every rover senses adjacent tiles, so pathing never steps on a mine) + every mine found is mirrored to the symmetric spot. See "Finding mines" below. |
+
+### Finding mines without the stored data (tested 2026-12-04)
+Before: our rovers hit **~9 mines per game** (60 HP each, never healed; 38 rovers killed in 40 games).
+
+| Plan | vs C++: our lead | vs Python: our lead | Mines hit per game |
+|---|---|---|---|
+| None | 5,436 | 5,535 | 8.8–9.2 |
+| One Scout exploring our half | 4,856 | 5,128 | 1.3–1.4 |
+| **SENSOR level 1 (chosen)** | **5,592** | 5,515 | 2.2–2.3 |
+
+- SENSOR keeps the lead about the same while cutting mine hits by ~75%. The saved HP matters more against opponents that fight harder than the starters.
+- The Scout finds more mines but costs ~400–600 of lead: its 70 ore, a spawn slot early, and very little mining.
+- The remaining ~2 hits happen before SENSOR is bought. Buying it earlier is a possible tweak.
+- Switch in [mybot/strategy.py](mybot/strategy.py): `MINE_PLAN = "sensor" | "scout" | "none"`.
+
+### Combat rules (item 1, ✅ implemented)
+1. **Rovers that would idle anyway attack** an adjacent enemy (on m04, 55 of 82 Miners died standing still).
+2. **Finishing blows:** if our adjacent rovers can kill a target this turn, they all hit it (bounty 60–69). A single Miner hits any enemy with ≤ 10 HP.
+3. **Gang up only when it pays:** Miners stop mining to fight only if the group kills the target before it kills one of ours (4 Miners beat a Standard with no losses; 2 lose one).
+4. **Focus fire:** everyone hits the same, weakest reachable enemy.
+5. **Otherwise move away:** a Miner alone or in a pair next to an enemy Standard steps away, towards a friendly Standard if one is close.
+6. **Carriers fight too:** 10 damage, 120 HP, good at soaking hits.
+
+---
+
+## 💤 Later
+
+| Item | Status | Details |
+|---|---|---|
+| Opening optimiser | 💤 | Plan turns 1–15 per map offline against the idle opponent in the real engine; follow it while the game matches. |
+| Per-map analysis | ⏳ | Moved up to Next, item 0. |
+| End-of-game raid | 💤 | A Carrier sits on the enemy vault for the last ~7 turns: takes ore from their bank even if it never gets home. |
+| Ambushing enemy carriers | 💤 | Intercept loaded enemy rovers just outside their turret range: cargo drops as coins, plus bounty. |
+| Mid-game siege | 💤 | Rotate campers on the enemy vault (never let one die there, or they spawn that turn); pass loot along a chain of rovers to a Carrier at distance 3; ARMOR first. |
+| Scouting and scanning | 💤 | A mine-hunting Scout was tested and lost to SENSOR (see "Finding mines"). Still possibly useful as a lookout for enemies coming over, or for exploring when the map isn't recognised. |
+| 4-player tuning | 💤 | Raiding one opponent helps the other two; decide who to fight and when. |
+| ✅ Investigate m17, m02, m08 | ✅ | Same cause: head-on deadlock in a corridor. Fixed by cargo handoff; all three now win both seats vs the C++ starter. |
+| ❌ Luring enemies onto mines | ❌ | Not worth building. The passive form is free: pathfinding avoids known mines, so we never clear them for the enemy. |
+
+---
+
+## Observations that shaped the plan
+
+| Observation | Source | Used in |
+|---|---|---|
+| We out-mine the C++ starter in almost every game; we lose on combat | Benchmark | Next 1, 2 |
+| m04: all 82 losses in our own half, 80 of them Miners; the first on turn 122 | Replay analysis | Next 1, 2, 5 |
+| The C++ bot doesn't hunt: it walks to the nearest ore (our side, once its own runs out) and hits anything adjacent | Its source + replays | Next 2 |
+| Bounties (69 per Miner) and dropped cargo feed the killer; replacing dead Miners drained our bank (82 spawned on m04) | Replays | Next 6 |
+| Neither starter buys upgrades (Python buys DRILL) | Their source | Next 6 |
+| Blocking enemy spawns raises their bank; raiding is what lowers it | Engine rules | Later: siege |
+| Turret fires before spawns, so a rover dying on the enemy vault lets them spawn that turn | Engine source | Later: siege |
+| Vaults are 32–48 steps apart, so an early rush arrives around turns 35–50 | Map analysis | Rejected early rush |
+| Enemy bank and upgrade levels are visible every turn | Protocol | Next 2, later raids |
+
+---
+
+## Open decisions (yours)
+
+- [ ] **Ask the organisers** whether precomputed map data is allowed, especially hidden mine positions (`USE_PRECOMPUTED_MINES = False` in [mybot/core/world.py](mybot/core/world.py)).
+- [x] **Upload the current bot now:** done (Dec 4, 5:59 pm). Replace it with the current `dist/mybot.zip` (handoff + combat + SENSOR) and press **Make active**.
+
+---
+
+## How to test and submit
+
+```
+# in WSL, from this folder
+python3 tools/bench.py --vs python        # also: --vs cpp, --vs idle, --maps m04,m17
+python3 tools/mapgen/test_known_maps.py
+
+# packaging (Windows or WSL)
+python tools/package.py                   # -> dist/mybot.zip, checked against the limits
+```
+
+## Change log
+- **2026-12-04 (step 2, later):**
+  - Your m02 replays exposed: guards missing until a threat (now always, then adaptive), guards pulled to rally points, a guard walking off to a far Miner while a teammate duelled, the ring never switching on (needed 6 Miners), the ring post empty (bodyguards took every Standard), a 20-HP Miner mining 2 tiles from a raider. All fixed (see Combat decisions).
+  - Carriers never fight now (your call). Miners step in beside their fighting guard if they survive 2 hits.
+  - Adaptive defence switch. 16-game check: vs Python lead 10,210, vs raider −2,970. dist/mybot.zip rebuilt.
+- **2026-12-04 (step 2):**
+  - Built a raider test opponent (v1 + raiding Standards, in three strengths). v1 only goes 21–19 against it.
+  - First escorts (per field) made things worse (8–32); group hunting alone was neutral. Found and fixed: Standards bouncing beside a duel (attackers now count as walls), Miners staying next to raiders (only real fighters count for fleeing), the zero-Miner death spiral (economy floor).
+  - Replaced escorts with bodyguard pairs (one Standard per threatened Miner, mining beside it). Added defence cap, contested-by-path, death penalty on fields, DRILL/CARGO upgrades, Carriers for guards' ore. First 4 games: m10 won both (mined 11,400–12,500), m02 still lost (raiders camp the portal entrance).
+  - Opponent information: the server sends every player's bank and upgrade levels every turn; we don't use their bank yet.
+  - **Benchmark, 200 games each (v1 → step-2 version):** vs Python lead 7,856 → **10,149** (mined 14,165 → 19,008), vs C++ 7,536 → **8,624** (mined 13,613 → 17,740), both still 40–0. vs raiders we mine 1,000–2,300 more and trade better (Standard kill ratio 1.34 → 1.68), but the lead dropped: raider +132 → −674, light −201 → −853, heavy +2,034 → +234.
+  - Outer ring built ([mybot/ring.py](mybot/ring.py)); neutral over 200 games (avg lead 3,748 → 3,754). dist/mybot.zip rebuilt with everything above.
+  - End-of-game fix: leftover cargo roughly halved; vs Python lead 10,149 → 10,637 (bank 13,253), vs raider −674 → −445.
+  - Why the lead dropped despite more mining: (1) **~1,200–1,600 ore per game is still in cargo when the game ends** (Carriers ~850–1,050), and 560 is dropped by dead rovers; (2) upgrades cost ~1,700 more; (3) we kill fewer raiders (19 → 14), so the raider's own economy grows ~1,000 more. Next: end-of-game delivery (item 7).
+- **2026-12-04:**
+  - Rules extracted.
+  - Maps precomputed and verified.
+  - Shared core built.
+  - Movement jams and enemy livelocks fixed.
+  - Placeholder strategy benchmarked (88% vs Python, 65% vs C++).
+  - m04 losses analysed.
+  - Economy plan agreed.
+  - m02 stagnation diagnosed as a head-on corridor deadlock; added cargo handoff to the core. vs Python 92% (avg bank 8,207), vs C++ 65% (avg bank 6,340); every remaining C++ loss is combat.
+  - Combat layer built ([mybot/combat.py](mybot/combat.py)), plus Standards-on-alert spawning, ARMOR, danger-aware ore targets and coin pickup. vs Python 100%, vs C++ 100% (m04: from losing 82 rovers to killing ~60 and winning 10,176–4), 1st in all three 4-player games.
+  - Added group hunting (item 9), the teamwork goal (item 10) and per-map ore-field analysis (item 0), plus an order of work, a teamwork assessment and a map-knowledge table.
+  - Mines: measured ~9 hits per game. Compared Scout vs SENSOR vs nothing; chose SENSOR level 1 plus mirroring every mine we find. The bench now reports mine hits per game and takes `--out`.
+  - Added the "Decisions and strategy" section (every decision so far, why, and the evidence) and refreshed stale rows.
+  - Step 1 done: ore-field analysis + Miner → Carrier relay ([mybot/economy.py](mybot/economy.py)). First version made one giant field and over-invested in a far field; fixed with peak-based fields and per-rover ranking. Exact transfer amounts fix "target is full". vs Python lead 5,515 → 7,856, vs C++ 5,592 → 7,536, still 80/80 wins and 1st in all 4-player tests.
