@@ -1,6 +1,6 @@
 # Code Conquest bot: plan and status
 
-Last updated: 2026-12-04
+Last updated: 2026-12-05
 
 Prelims: Dec 4–10 2026 (1v1, Elo-paired). Finals: Jan 4 2027 (free-for-all, probably 4 players).
 
@@ -10,8 +10,19 @@ Status: ✅ done · 🔨 in progress · ⏳ next · 💤 later · ❌ dropped
 
 ## Current state
 
-- **Bot:** [mybot/](mybot/) runs the shared core, the **combat layer** ([mybot/combat.py](mybot/combat.py)) and the **economy** ([mybot/economy.py](mybot/economy.py)): ore fields ranked per map, Miners assigned to fields, Miner → Carrier relay. Standards still mine the nearest ore when not fighting. It buys SENSOR level 1 against mines, and ARMOR once fighting starts.
-- **Latest benchmark** (2026-12-05, all 20 public maps × both seats, 200 games):
+- **Bot** ([mybot/](mybot/)), as committed in `ef16614`:
+  - **Economy** ([economy.py](mybot/economy.py)): ore fields ranked per rover; Miner → Carrier relay with Carriers sized on measured output; full-load hand-overs, one Carrier per Miner; DRILL/CARGO when they pay back; end-of-game delivery.
+  - **Defence** ([combat.py](mybot/combat.py), [escort.py](mybot/escort.py), [ring.py](mybot/ring.py)): adaptive (lean until raiders are seen on our half, then bodyguards for every Miner + outer ring + ARMOR); early warning pairs existing Standards; group hunting with focus fire; workers flee or fight beside their guard; Carriers never fight.
+  - **Movement**: planned together, cargo handoff, bucket brigade through jams, hand-in at the vault.
+  - **Off by default**: Scout ([scout.py](mybot/scout.py), your decision after tests), offence ([offense.py](mybot/offense.py)).
+- **Latest results (current version, no Scout):**
+
+| Test | Record | Avg lead |
+|---|---|---|
+| vs Raider, all 20 public maps × 2 seats (40 games) | **29–11** | **+1,551** |
+| vs Python, 20 unknown maps × 2 seats (40 games) | 40–0 | 11,083 |
+
+- **Last full 200-game run** (morning of 2026-12-05, older version with the Scout):
 
 | Opponent | Record | Avg lead | Mined | v1 (Dec 4 morning) |
 |---|---|---|---|---|
@@ -22,10 +33,9 @@ Status: ✅ done · 🔨 in progress · ⏳ next · 💤 later · ❌ dropped
 | C++ starter | **40–0** | +10,301 | 17,626 | 40–0, +7,536 |
 | **All 200 games** | | **4,789** | | 3,472 |
 
-- New (unknown) maps, seeds 1001–1010 vs Python: 20–0, lead ~10,300.
 - **Slowest turn:** 31 ms when a game runs alone (limit 250 ms). Up to 224 ms when 14 games share the CPU during benchmarks; per-section timing is logged for any turn over 100 ms.
 - The starter bots are weak opponents. Real teams will fight and plan better, so these numbers overstate our strength.
-- **Upload:** one version uploaded on Dec 4, 5:59 pm (active, status **queued**). That version has **none of: cargo handoff, combat layer, SENSOR, relay**. The current `dist/mybot.zip` has all of them: upload it and press **Make active**.
+- **Upload:** the active version on the site is still the one from Dec 4, 5:59 pm (none of the work since). `dist/mybot.zip` (rebuilt 2026-12-05, matches commit `ef16614`) has everything: upload it and press **Make active**.
   - Upload statuses on the site: queued → compiling → ready (or failed). The leaderboard is updated by hand after each round.
 
 ---
@@ -178,8 +188,9 @@ Each entry: the decision, the reason, and the evidence behind it. Newest decisio
 
 ### Order of work
 1. ✅ Per-map ore-field analysis (item 0) + Miner–Carrier relay (item 3) + field assignment
-2. 🔨 **Now:** protected mining (bodyguard pairs, item 4), group hunting (item 9), spending fixes and mining upgrades. Being benchmarked against three raiders and both starters.
-3. ⏳ **Then:** opponent tracker (their bank every turn → income, spending, lead), counter-raid on their Miners (their fields are the mirror of ours), end-of-game vault raid.
+2. ✅ Protected mining (bodyguards, ring, adaptive defence), group hunting with focus fire, spending fixes, mining upgrades, Miner/Carrier balance, end of game, jam breaker.
+3. ✅ Offence built and tested (off: costs more than it gains so far). Scout built and tested (off).
+4. ⏳ **Next:** fighting retreat to our vault (designed: workers first, Standards as rear guard, fight with the turret); opponent tracker; full 200-game run of the current version; 4-player check.
 
 Each step is benchmarked on its own.
 
