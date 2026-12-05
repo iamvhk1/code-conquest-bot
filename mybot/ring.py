@@ -41,12 +41,14 @@ class Ring:
         if not self.enabled or w.turn < RING_START:
             return 0
         miners = sum(1 for r in w.my_rovers if r.cls == "MINER")
-        return min(RING_POSTS, miners // MINERS_PER_POST)
+        # at least one post once raids have started (enabled), however many Miners we have: on m02 the post
+        # vanished when Miners died, exactly when it was needed
+        return min(RING_POSTS, max(1, miners // MINERS_PER_POST))
 
     def active(self):
         return self.posts_allowed() > 0
 
-    def update(self, enemy_field):
+    def update(self, enemy_field, exclude=()):
         w, econ = self.w, self.econ
         if enemy_field is None or not self.active():
             self.posts, self.assign, self.short = [], {}, 0
@@ -76,7 +78,7 @@ class Ring:
             stable.append(old[0] if old else c)
         self.posts = stable
 
-        standards = {r.id: r for r in w.my_rovers if r.cls == FIGHTER}   # first pick (bodyguards come after)
+        standards = {r.id: r for r in w.my_rovers if r.cls == FIGHTER and r.id not in exclude}   # before guards
         keep, count = {}, {}
         for rid, post in self.assign.items():
             if rid in standards and post in self.posts and count.get(post, 0) < RING_GROUP:

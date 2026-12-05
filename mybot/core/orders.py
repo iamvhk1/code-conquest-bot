@@ -24,6 +24,7 @@ class Orders:
         self.upgrade_name = None
         self.budget = w.bank                 # ore not yet committed this turn
         self.final = {r.id: r.i for r in w.my_rovers}      # where each of my rovers ends the turn
+        self.given = {}                                    # rover id -> cargo it hands over this turn
         self.occ = {r.i: r.id for r in w.my_rovers}        # end-of-turn cell -> my rover
         self.start_occ = dict(self.occ)                    # start cell -> my rover
         self.entered = {}                    # mover id -> cell it steps into (collisions are judged there)
@@ -281,7 +282,10 @@ class Orders:
         if w.manhattan(self.final[r.id], self.final[target.id]) > w.cfg["transfer_range"]:
             return False
         have = self.cargo_after_pickup(r) + self.delta.get(r.id, 0)
-        room = w.cap(target) - self.expected_cargo(target)
+        # transfers resolve in giver-id order: cargo the target gives away itself only frees room before ours if
+        # the target's id is lower than ours (otherwise "target is full": 73 warnings per game from the brigade)
+        later_out = self.given.get(target.id, 0) if target.id > r.id else 0
+        room = w.cap(target) - self.expected_cargo(target) - later_out
         give = min(have if amount is None else min(amount, have), room)
         if give <= 0:
             return False
@@ -291,6 +295,7 @@ class Orders:
         self.kind[r.id] = "T"
         self.delta[r.id] = self.delta.get(r.id, 0) - give
         self.delta[target.id] = self.delta.get(target.id, 0) + give
+        self.given[r.id] = self.given.get(r.id, 0) + give
         self.receiving.add(target.id)
         return True
 

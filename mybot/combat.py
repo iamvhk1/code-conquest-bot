@@ -17,7 +17,7 @@ Use per turn:
 from core.protocol import log
 
 FIGHTER = "STANDARD"
-NON_COMBAT = ("CARRIER",)   # Carriers only haul: they never attack (they flee instead)
+NON_COMBAT = ("CARRIER", "SCOUT")   # Carriers only haul, the Scout only scouts: they never attack (they flee)
 FLEE_RADIUS = 2          # enemies this close can be next to us after their move
 ZONE_MARGIN = 4          # "our zone": cells up to this much closer to an enemy vault than to ours still count
 GUARD_RADIUS = 6         # also defend wherever our non-fighters are, within this distance
@@ -39,6 +39,8 @@ TRUST_RADIUS = 2         # Standards this close to a worker (or an enemy) count 
 TRUST_RATIO = 1.5        # guards further than FLEE_RADIUS must out-fight the threat by this much
 SELF_LEASH = 4           # leashed Standards (guards, ring) also fight enemies this close to themselves
 JOIN_DIST = 3            # a Standard this close never walks away from a teammate who is fighting
+DEFEND_RATIO = 0.6       # enemies hitting one of our workers: engage even when somewhat weaker (m02: two of ours
+                         # waited 6 turns 1-2 tiles away while a raider killed a Carrier and a Miner)
 JOIN_REACH = 3           # a Miner this close to the enemy its guard fights steps in to help
 JOIN_HITS = 2            # ... if it survives at least this many hits from the enemies there
 FLEE_ALONE_COST = 3     # fleeing workers prefer safe cells next to a Standard (others cost this much extra)
@@ -50,6 +52,7 @@ class Combat:
         self.deaths = []             # (turn, cell) where our rovers were last seen before disappearing
         self.last_pos = {}
         self.last_pos_prev = {}
+        self.last_cls = {}
         self.sightings = {}          # enemy id -> (turn, cell, cls) last seen inside our zone
         self.kills_seen = 0
 
@@ -57,10 +60,13 @@ class Combat:
     def begin_turn(self):
         w = self.w
         for rid in w.lost_ids:
-            if rid in self.last_pos:
+            # a Scout lost on lookout near the enemy isn't an attack on our economy: counting it set off
+            # "fighting" (Standards, ARMOR, danger zones) vs the passive Python starter on m02 (11,355 -> 2,123)
+            if rid in self.last_pos and self.last_cls.get(rid) != "SCOUT":
                 self.deaths.append((w.turn, self.last_pos[rid]))
         self.last_pos_prev = self.last_pos
         self.last_pos = {r.id: r.i for r in w.my_rovers}
+        self.last_cls = {r.id: r.cls for r in w.my_rovers}
         self.deaths = [d for d in self.deaths if w.turn - d[0] <= DEATH_MEMORY]
 
         rng = w.cfg["attack_range"]
@@ -71,12 +77,15 @@ class Combat:
         self.attacking = set()       # our rover ids attacking this turn
         self.target_of = {}          # our rover id -> enemy it attacks this turn
         self.last_hunt_field = None
+        self.engaging = set()        # our Standards that plan_hunt sends into a fight this turn (not to a rally point)
         if not hasattr(self, "ring_posts"):
             self.ring_posts, self.ring_radius = [], 0
 
         others = [w.idx(*v) for p, v in w.vaults.items() if p != w.me]
         self.enemy_vaults = others
-        workers = [r.i for r in w.my_rovers if r.cls != FIGHTER]
+        # the Scout doesn't extend our zone: on lookout near the enemy's side it made every enemy it saw a
+        # "threat" (alert, Standards bought, hunts far away), which wrecked m02 vs Python (10,683 -> 2,750)
+        workers = [r.i for r in w.my_rovers if r.cls not in (FIGHTER, "SCOUT")]
         self.zone_enemies = [e for e in self.enemies if self._in_zone(e.i, others, workers)]
         for e in self.zone_enemies:
             self.sightings[e.id] = (w.turn, e.i, e.cls)
@@ -152,13 +161,21 @@ class Combat:
         by_id = {e.id: e for e in self.enemies}
 
         def key(eid):
+            # focus fire: the enemy that the rovers still free to hit it kill fastest TOGETHER (turns to kill =
+            # hp / their total damage), killable this turn first. Lowest-HP-first split our hits: on m02 two
+            # Standards both touching raider S13 hit two different raiders.
             e = by_id[eid]
-            total = sum(self.atk[r.id] for r in attackers[eid])
-            killable = total >= e.hp
+            free = [r for r in attackers[eid] if o.free(r)]
+            total = sum(self.atk[r.id] for r in free)
+            left = e.hp - self.planned.get(eid, 0)
+            killable = total >= left
             value = w.stats.bounty(e.cls) + e.cargo
-            return (not killable, e.hp, -value)
+            return (not killable, left / float(max(1, total)), -len(free), e.hp, -value)
 
-        for eid in sorted(attackers, key=key):
+        todo = set(attackers)
+        while todo:
+            eid = min(todo, key=key)                # re-picked after every assignment
+            todo.discard(eid)
             e = by_id[eid]
             avail = [r for r in attackers[eid] if o.free(r)]
             if not avail:
@@ -311,6 +328,12 @@ class Combat:
     def hunt_ok(self, field, r):
         return field is not None and field[r.i] <= HUNT_MAX_COST
 
+    def threat_power(self, foes):
+        """Lanchester strength of enemies, using threat_of (their workers count half)."""
+        if not foes:
+            return 0
+        return sum(self.threat_of(e) for e in foes) * sum(e.hp for e in foes)
+
     def power(self, group):
         """Lanchester strength: total attack * total hp."""
         if not group:
@@ -336,37 +359,80 @@ class Combat:
             if r.id in leash:
                 c, rad = leash[r.id]
                 near = [e for e in targets if w.manhattan(e.i, c) <= rad or w.manhattan(e.i, r.i) <= SELF_LEASH]
-            if not near:
+            # stick to the fight next to you: a teammate fighting within JOIN_DIST decides the target
+            # (m02: a Standard walked off through a portal to chase another raider while its neighbour lost a duel)
+            busy = [self.target_of[f.id] for f in w.my_rovers if f.id in self.target_of and f.id != r.id
+                    and f.cls == FIGHTER and w.manhattan(f.i, r.i) <= JOIN_DIST]
+            busy = [x for x in busy if x.id in {t.id for t in targets}]
+            if busy:
+                e = min(busy, key=lambda x: (w.manhattan(r.i, x.i), x.hp, x.id))
+            elif near:
+                e = min(near, key=lambda e: (w.manhattan(r.i, e.i), e.id))
+            else:
                 continue
-            e = min(near, key=lambda e: (w.manhattan(r.i, e.i), e.id))
             groups.setdefault(e.id, (e, []))[1].append(r)
-        out = {}
+        # one group per enemy cluster: hunters aimed at different enemies of the same cluster fight together
+        # (m02: two Standards 2 tiles apart each faced the same 2 raiders alone, and both waited)
+        clusters = {}
         for _eid, (e, rs) in groups.items():
             foes = [x for x in self.enemies if w.manhattan(x.i, e.i) <= ENEMY_GROUP_RADIUS]
+            key = min(x.id for x in foes)
+            if key in clusters:
+                old_e, old_rs, old_foes = clusters[key]
+                seen = {x.id for x in old_foes}
+                clusters[key] = (old_e, old_rs + rs, old_foes + [x for x in foes if x.id not in seen])
+            else:
+                clusters[key] = (e, list(rs), foes)
+        out = {}
+        for _key, (e, rs, foes) in clusters.items():
             theirs = self.power(foes)
             rs.sort(key=lambda r: field[r.i])
             d0 = field[rs[0].i]
-            arrived = [r for r in rs if field[r.i] <= d0 + GATHER_SLACK]
+            lead = rs[0]
+            # arrived: close by path, or within GATHER_SLACK tiles of the leading hunter (a rock detour doesn't
+            # stop it from joining in a turn or two)
+            arrived = [r for r in rs if field[r.i] <= d0 + GATHER_SLACK or w.manhattan(r.i, lead.i) <= GATHER_SLACK]
             # ours already in the fight: anyone of ours next to one of these enemies (they're hitting it now)
             hunting = {r.id for r in rs}
             engaged = [f for f in w.my_rovers if f.id not in hunting
                        and (f.cls == FIGHTER or f.id in self.attacking)
                        and any(w.manhattan(f.i, x.i) <= 1 for x in foes)]
             ours = self.power(arrived + engaged)
-            # urgent: a teammate is already fighting here, or a guard whose Miner was just killed is hunting
+            # urgent: a teammate is already fighting here, or a guard whose Miner was just killed is hunting;
+            # defending: the enemies are hitting one of our workers
             ratio = URGENT_RATIO if engaged or any(r.id in urgent for r in rs) else ENGAGE_RATIO
+            if any(f.cls != FIGHTER and any(w.manhattan(f.i, x.i) <= 1 for x in foes) for f in w.my_rovers):
+                ratio = min(ratio, DEFEND_RATIO)
+            if getattr(w, "debug", False):
+                log("t%d hunt: target %d@%s foes %s | ours %s power %d vs %d x%.1f -> %s" % (
+                    w.turn, e.id, w.xy(e.i), [x.id for x in foes], [r.id for r in arrived + engaged], ours, theirs,
+                    ratio, "engage" if ours >= ratio * theirs else "wait"))
             if ours >= ratio * theirs:
+                # everyone goes for the tiles around ONE raider (the one our first hunter reaches; hit together)
+                focus = self.focus_field(e, rs, field)
                 for r in rs:
-                    out[r.id] = field
+                    out[r.id] = focus
+                    self.engaging.add(r.id)
             else:
                 rally = None
                 for r in rs:
                     if engaged and field[r.i] <= JOIN_DIST:
-                        out[r.id] = field            # never walk away from a teammate who is fighting
+                        out[r.id] = self.focus_field(e, [r], field)   # never walk away from a fighting teammate
+                        self.engaging.add(r.id)
                     else:
                         rally = rally or self.rally_field(foes)
                         out[r.id] = rally
         return out
+
+    def focus_field(self, e, rs, field):
+        """Field to the free tiles next to enemy `e` (falls back to the shared hunt field)."""
+        w = self.w
+        rock = ord("#")
+        goals = [n for _d, n in w.neighbors(e.i) if w.terrain[n] != rock and n not in w.mines]
+        if not goals:
+            return field
+        f = self.p.field(sorted(goals), key=("focus", e.id))
+        return f if all(f[r.i] < (1 << 29) for r in rs) else field
 
     def rally_field(self, foes):
         """Cells RALLY_DIST from the enemies (just out of their reach after a move), on our side if possible."""

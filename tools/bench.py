@@ -71,6 +71,9 @@ def main():
     ap.add_argument("--bot", default=os.path.join(KIT, "mybot"))
     ap.add_argument("--vs", default="python", help="python, cpp, idle or a bot folder")
     ap.add_argument("--maps", default="all", help="comma-separated ids, or all")
+    ap.add_argument("--seeds", default=None,
+                    help="unknown maps instead: comma-separated seeds (sizes cycle through the public map sizes), "
+                         "or a range like 1001-1010")
     ap.add_argument("--seats", default="0,1")
     ap.add_argument("--turns", type=int, default=0)
     ap.add_argument("--set", action="append", default=[], help="engine config override key=value")
@@ -85,7 +88,16 @@ def main():
     bot = os.path.abspath(a.bot)
     opp = os.path.abspath(OPPONENTS.get(a.vs, a.vs))
     maps = json.load(open(os.path.join(ENGINE, "maps", "maps.json")))["maps"]
-    if a.maps != "all":
+    if a.seeds:
+        sizes = sorted({(m["width"], m["height"]) for m in maps})
+        if "-" in a.seeds:
+            lo, hi = map(int, a.seeds.split("-"))
+            seeds = list(range(lo, hi + 1))
+        else:
+            seeds = [int(x) for x in a.seeds.split(",")]
+        maps = [{"id": "s%d" % sd, "seed": sd, "width": sizes[k % len(sizes)][0], "height": sizes[k % len(sizes)][1]}
+                for k, sd in enumerate(seeds)]
+    elif a.maps != "all":
         want = set(a.maps.split(","))
         maps = [m for m in maps if m["id"] in want]
     jobs = [(m, int(s)) for m in maps for s in a.seats.split(",")]

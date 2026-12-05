@@ -14,6 +14,8 @@ Relay: every Miner is assigned a field and stays there. Where the relay is more 
 Right next to home, Miners walk their own cargo home.
 Standards keep the simple behaviour (nearest ore, fight) from strategy.py.
 """
+import math
+
 from core.pathing import INF
 from core.protocol import log
 
@@ -25,11 +27,26 @@ FIELD_RADIUS = 5             # cells within this distance of a peak belong to it
 CARRIER_WAIT_RADIUS = 8      # a full Miner waits only if one of its field's Carriers is this close
 CONTESTED_FACTOR = 0.5       # score multiplier for contested fields (the enemy gets there about as fast as we do)
 CONTESTED_MARGIN = 2         # contested: enemy path cost <= ours + this (paths include portals)
+ENEMY_DOORSTEP = 0           # off: counting fields within 12 of an enemy vault as contested hurt vs Python (m14) and the raider
+                             # portal made a field beside the enemy vault look 7 steps from ours)
 DEATH_FACTOR = 0.7           # score multiplier per rover of ours that died in the field recently
 DEATH_MEMORY = 50            # turns a death keeps counting against its field
-MINER_GIVE_FRACTION = 0.5    # a Miner hands over once at least this full (or its tile is empty)
+MINER_GIVE_FRACTION = 0.5    # (measurement only) a Miner this full counts as waiting to hand over
+EMPTY_TILE_GIVE = 0.33       # on an empty tile (it must step anyway) a Miner hands over if at least this full
+# Miner and Carrier work in parallel: a hand-over is the Miner's action for the turn (one action per rover), so it
+# digs until the next dig would overflow, then hands over the whole load in one go (handing over at half full
+# stopped it twice as often). Each Carrier is matched to one Miner (soonest to fill first) and stays beside it,
+# following it from tile to tile, so it is already there when the Miner fills up.
 CARRIER_LEAVE_FRACTION = 0.85
 MINER_MAX_WAIT = 6           # a full Miner waits at most this long for a Carrier, then walks home itself
+# Carriers are sized on the ore Miners REALLY dig, measured every turn (running average), not on the drill rate:
+# Miners mine only ~22-37% of their turns (stepping to the next tile, handing over, fleeing, walking home), so
+# planning on the drill rate bought ~3x too many Carriers (m14: 4 Miners, 13 Carriers).
+USE_MEASURED_OUTPUT = True   # size Carriers on measured output (False: on the drill rate)
+USE_PARTNERS = True          # one Carrier matched to each Miner
+FULL_LOAD_GIVE = True        # hand over when the next dig would overflow (False: from half full)
+OUTPUT_EMA = 0.05            # weight of the latest turn in the running average
+OUTPUT_START = 0.4           # starting guess: this fraction of the drill rate
 
 
 class Field:
@@ -49,6 +66,7 @@ class Economy:
         self.cell_field = {}
         self.escorts = None          # set by the strategy: guards' ore also needs Carriers
         self.death_log = []          # (turn, cell) where our rovers died, kept DEATH_MEMORY turns
+        self.output = {}             # class -> measured ore dug per rover per turn (Miners, guard Standards)
 
     # ------------------------------------------------------------------ field analysis
     def analyse(self, home_field, enemy_field=None, deaths=()):
@@ -96,7 +114,8 @@ class Economy:
             f.score = max(walk, relay) + total / 1e6
             # contested: the enemy's real path (oil, portals) to the field is about as short as ours
             if enemy_field is not None:
-                f.contested = min(enemy_field[c] for c in comp) <= f.dist + CONTESTED_MARGIN
+                ed = min(enemy_field[c] for c in comp)
+                f.contested = ed <= f.dist + CONTESTED_MARGIN or ed <= ENEMY_DOORSTEP
             else:
                 f.contested = f.enemy_d < f.dist
             if f.contested:
@@ -149,11 +168,34 @@ class Economy:
         by_id = self.w.rover_by_id
         return [by_id[g] for g, m in self.escorts.assign.items() if m in ids and g in by_id]
 
+    def real_output(self, cls):
+        """Measured ore per rover per turn for this class (falls back to a fraction of the drill rate)."""
+        w = self.w
+        if not USE_MEASURED_OUTPUT:
+            return w.stats.mine_rate(cls, w.levels)
+        return self.output.get(cls, OUTPUT_START * w.stats.mine_rate(cls, w.levels))
+
+    def observe(self, o, guard_ids=()):
+        """After this turn's orders: update the running average of ore really dug per Miner / per guard."""
+        w = self.w
+        for cls, members in (("MINER", [r for r in w.my_rovers if r.cls == "MINER"]),
+                             ("STANDARD", [r for r in w.my_rovers if r.id in guard_ids])):
+            # only rovers able to dig: one sitting on a load waiting to hand it over digs nothing because Carriers
+            # are short, and counting it would plan even fewer Carriers (a feedback loop: 16-23% of Miner turns
+            # were spent full and waiting)
+            members = [r for r in members if r.cargo < w.cap(r) * MINER_GIVE_FRACTION]
+            if not members:
+                continue
+            dug = sum(o.delta.get(r.id, 0) for r in members if o.kind.get(r.id) == "X")
+            now = dug / float(len(members))
+            old = self.real_output(cls)
+            self.output[cls] = old + OUTPUT_EMA * (now - old)
+
     def carriers_needed(self, f, miners):
         if not f.relay or not miners:
             return 0
-        workers = list(miners) + self.guards_of(f)
-        return self.carriers_needed_rate(f, sum(self.w.mine_rate(m) for m in workers), len(miners))
+        rate = len(miners) * self.real_output("MINER") + len(self.guards_of(f)) * self.real_output("STANDARD")
+        return self.carriers_needed_rate(f, rate, len(miners))
 
     def carriers_needed_rate(self, f, rate, n_miners):
         """Carriers to keep up with `rate` ore/turn at this field: rate * round trip / Carrier cargo."""
@@ -161,7 +203,7 @@ class Economy:
             return 0
         w = self.w
         cap = w.stats.cargo_cap("CARRIER", w.levels)
-        need = -(-rate * (2 * f.dist + 4) // max(1, cap))
+        need = int(math.ceil(rate * (2 * f.dist + 4) / float(max(1, cap))))
         return min(max(1, need), 4 * n_miners)
 
     def update_assignments(self):
@@ -225,8 +267,7 @@ class Economy:
             return True
         g = self.group[f.fid]
         miners = g["miners"] + [None] * extra_miners
-        rate = self.w.stats.mine_rate("MINER", self.w.levels)
-        need = self.carriers_needed_rate(f, rate * len(miners), len(miners))
+        need = self.carriers_needed_rate(f, self.real_output("MINER") * len(miners), len(miners))
         return len(g["carriers"]) >= need - 1      # one short is fine: Miners walk home after a short wait
 
     def next_field(self, ignore_carriers=False):
@@ -262,8 +303,11 @@ class Economy:
         cap = w.cap(r)
         if r.cargo > 0 and w.turns_left() <= home_field[r.i] + w.end_margin:
             return home_field
-        # hand cargo to an adjacent Carrier
-        if r.cargo > 0 and (r.cargo >= cap * MINER_GIVE_FRACTION or w.ore[r.i] == 0):
+        # hand cargo to an adjacent Carrier: when the next dig would overflow, or the tile is empty anyway
+        overflow = r.cargo + min(w.mine_rate(r), max(w.ore[r.i], 1)) > cap
+        if not FULL_LOAD_GIVE:
+            overflow = r.cargo >= cap * 0.5
+        if r.cargo > 0 and (overflow or (w.ore[r.i] == 0 and r.cargo >= cap * EMPTY_TILE_GIVE)):
             for c in self.adjacent_carriers(o, r):
                 if o.transfer(r, c):
                     self.waiting.pop(r.id, None)
@@ -298,8 +342,37 @@ class Economy:
         out.sort(key=lambda c: -(w.cap(c) - o.expected_cargo(c)))
         return out
 
+    def partners(self, f):
+        """Match this field's Carriers (that aren't leaving) to its Miners and guards, one each, the soonest to
+        fill first, nearest Carrier. Spare Carriers double up on the soonest. Cached per turn."""
+        w = self.w
+        key = (w.turn, f.fid)
+        cached = self._partners.get(key) if hasattr(self, "_partners") else None
+        if cached is not None:
+            return cached
+        if not hasattr(self, "_partners") or any(k[0] != w.turn for k in self._partners):
+            self._partners = {}
+        workers = self.group[f.fid]["miners"] + self.guards_of(f)
+
+        def turns_to_full(m):
+            return (w.cap(m) - m.cargo) / float(max(1, w.mine_rate(m)))
+        workers = sorted(workers, key=lambda m: (turns_to_full(m), m.id))
+        free = [c for c in self.group[f.fid]["carriers"] if c.cargo < w.cap(c) * CARRIER_LEAVE_FRACTION]
+        out = {}
+        rounds = 0
+        while free and workers and rounds < 4:
+            for m in workers:
+                if not free:
+                    break
+                c = min(free, key=lambda c: (w.manhattan(c.i, m.i), c.id))
+                free.remove(c)
+                out[c.id] = m
+            rounds += 1
+        self._partners[key] = out
+        return out
+
     def carrier(self, o, r, home_field):
-        """Carriers sit next to their field's Miners, then haul home when full."""
+        """Carriers stay beside their matched Miner (see partners), then haul home when full."""
         w = self.w
         cap = w.cap(r)
         f = self.field_of(self.assign[r.id]) if r.id in self.assign else None
@@ -308,6 +381,15 @@ class Economy:
             return home_field
         if endgame:
             return None
+        partner = self.partners(f).get(r.id) if f is not None and USE_PARTNERS else None
+        if partner is not None:
+            if w.manhattan(r.i, partner.i) <= w.cfg["transfer_range"]:
+                return None                         # beside its Miner: wait for the hand-over
+            goals = [n for _d, n in w.neighbors(partner.i) if w.terrain[n] != ord("#") and n not in w.mines]
+            quiet = [g for g in goals if w.ore[g] == 0]   # don't park on ore the Miner needs next
+            goals = quiet or goals
+            if goals:
+                return self.p.field(sorted(goals), key=("carrier-to", partner.id))
         miners = self.group[f.fid]["miners"] + self.guards_of(f) if f is not None else [
             m for m in w.my_rovers if m.cls == "MINER" and m.cargo > 0]
         if not miners:

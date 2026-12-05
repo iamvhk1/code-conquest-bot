@@ -13,19 +13,33 @@ from combat import Combat, FIGHTER
 from economy import Economy
 from escort import Escorts
 from ring import Ring, RING_LEASH
+from scout import Scout
+from offense import Offense, STRIKE_SIZE
 
 USE_RELAY = True             # Miners stay in assigned fields and hand ore to Carriers (economy.py)
 USE_ESCORTS = True           # Standards guard threatened Miner fields (escort.py)
 USE_GROUP_HUNT = True        # Standards gather and go in together (combat.plan_hunt)
 USE_RING = True              # outer ring of Standards on the enemy's approach routes (ring.py)
+USE_OFFENSE = False          # strike group + vault raid (offense.py): tested 2026-12-05, costs more than it gains (STATUS.md)
 # Adaptive defence: lean economy (guards only on threatened fields, no ring) until the first enemy Standard is seen
 # on our half; from then on every Miner gets a bodyguard and the ring is up, for the rest of the game.
 # Why: always-on guards + ring cost ~3,100 lead vs a non-raiding opponent and gained ~960 vs a raider (16 games).
 ADAPTIVE_DEFENCE = True
+# Early warning (fires before the "on our half" trigger): at least EARLY_GROUP enemy Standards, empty (raiders carry
+# no ore), seen moving towards our vault between sightings, within EARLY_WINDOW turns of each other, and already
+# past their own quarter of the map. Usually seen by the Scout on lookout. Groups and "empty + approaching" tell
+# raiders apart from the Python starter's Standards wandering over to mine (a plain distance trigger fired on those).
+EARLY_WARNING = True
+EARLY_GROUP = 2
+EARLY_WINDOW = 5
+EARLY_QUARTER = 0.25         # ignore enemies still within this fraction of the vault-to-vault distance from home
 RAID_MARGIN = 0              # trigger: an enemy Standard on our side of the middle line. Tested a margin of 4 plus
 RAID_NEAR_MINERS = 0         # "within 8 of our Miners": it fired only 1-2 turns earlier vs raiders (we can't see them
                              # sooner) but much earlier vs Python's wandering Standards (lead 10,210 -> 8,107)
 
+BRIGADE_BLOCKED = 1          # a loaded rover blocked this many turns in a row passes its cargo forward
+DELIVER_TURNS = 20           # a rover that received brigade cargo heads home with it for up to this many turns
+SLOW_LOG_MS = 100            # log a per-section timing breakdown for turns slower than this
 TIME_LIMIT_MS = 170          # stop planning and send what we have (turn limit is 250 ms)
 SPAWN_STOP_TURNS = 60        # no new rovers in the last N turns: they can't pay back their cost
 RETURN_FRACTION = 0.6        # head home when the tile is empty and cargo is at least this full
@@ -54,6 +68,13 @@ CARGO_CARRIERS = (6, 12, 20) # buy CARGO level n+1 once we have this many Carrie
 MINE_PLAN = "sensor"
 SENSOR_RESERVE = 100         # buy SENSOR once the bank has its cost plus this
 MAX_SCOUTS = 1
+# Scout opener (scout.py): our first purchase. Clears mines on the Miners' routes, explores unknown maps, learns
+# portals, then stands lookout on the enemy's route in. Replaced once if it dies early.
+SCOUT_OPENER = False
+SCOUT_AFTER_MINERS = 0       # 0 = the very first purchase (your call: everyone after it walks on cleared ground)
+                             # first Miner too, but the 70 delayed the opening and cost ~2,000 lead vs Python)
+SCOUT_BUYS = 2               # the opener plus one replacement
+SCOUT_REPLACE_UNTIL = 150    # no replacement after this turn
 
 
 class Strategy:
@@ -65,6 +86,12 @@ class Strategy:
         self.econ.escorts = self.escorts
         self.ring = Ring(world, pather, self.econ, self.combat, self.escorts)
         self.raided_at = None        # turn the first enemy Standard was seen on our half (adaptive defence)
+        self.warned_at = None        # turn the early warning fired (raiders approaching, not yet on our half)
+        self.enemy_track = {}        # enemy Standard id -> (turn, distance to our vault) at its last sighting
+        self.approaching = {}        # enemy Standard id -> turn it was last seen approaching empty
+        self.scout = Scout(world, pather, self.econ)
+        self.deliver = {}            # rover id -> turn until which it carries brigade cargo straight home
+        self.offense = Offense(world, pather, self.econ, self.combat)
         self.scouts_spawned = 0
 
     def scout_field(self):
@@ -80,6 +107,26 @@ class Strategy:
     def update_defence_mode(self):
         """Adaptive defence: switch to full bodyguards + ring the first time an enemy Standard is on our half."""
         w = self.w
+        if self.raided_at is None and EARLY_WARNING:
+            others = [w.idx(*v) for q, v in w.vaults.items() if q != w.me]
+            span = min((w.manhattan(w.home_i, v) for v in others), default=0)
+            for e in w.enemies:
+                if e.cls != FIGHTER:
+                    continue
+                d = w.manhattan(e.i, w.home_i)
+                prev = self.enemy_track.get(e.id)
+                away = min(w.manhattan(e.i, v) for v in others) if others else 0
+                if (prev is not None and w.turn - prev[0] <= 3 and d < prev[1] and e.cargo == 0
+                        and away > EARLY_QUARTER * span):
+                    self.approaching[e.id] = w.turn
+                self.enemy_track[e.id] = (w.turn, d)
+            self.approaching = {k: t for k, t in self.approaching.items() if w.turn - t <= EARLY_WINDOW}
+            if len(self.approaching) >= EARLY_GROUP and self.warned_at is None:
+                # warning only: pair the Standards we already have with Miners, buy nothing yet (switching on the
+                # full defence here cost ~1,400 lead vs the raider: earlier Standards, smaller economy)
+                self.warned_at = w.turn
+                log("t%d: early warning, %d empty enemy Standards approaching %s: guards to their Miners" % (
+                    w.turn, len(self.approaching), sorted(self.approaching)))
         if self.raided_at is None:
             others = [w.idx(*v) for q, v in w.vaults.items() if q != w.me]
             miners = [r.i for r in w.my_rovers if r.cls == "MINER"]
@@ -93,7 +140,8 @@ class Strategy:
                     log("t%d: enemy Standard %d on our half at %s: full defence on" % (w.turn, e.id, w.xy(e.i)))
                     break
         full = self.raided_at is not None or not ADAPTIVE_DEFENCE
-        self.escorts.always = full
+        self.escorts.always = full or self.warned_at is not None
+        self.escorts.buy_calm = full                # buy Standards for quiet fields only in full defence
         self.ring.enabled = full
 
     def enemy_field(self):
@@ -129,6 +177,24 @@ class Strategy:
                 if x.id != r.id and o.transfer(r, x):
                     break
 
+    def brigade(self, o, home_static):
+        """Jam breaker (bucket brigade): a loaded rover that couldn't move hands its cargo to an adjacent teammate
+        closer to the vault with room; that teammate is then sent home to deliver. Transfers resolve after movement,
+        so cargo moves forward through a jam even when nobody can move (m02 seat 1: from turn ~105 to 175, Carriers
+        with 180 ore sat behind empty teammates in the corridor and the bank grew ~1 ore per turn)."""
+        w = self.w
+        for r in sorted(w.my_rovers, key=lambda r: -home_static[o.final[r.id]]):    # back of the queue first
+            if not o.free(r) or r.cargo <= 0 or w.blocked.get(r.id, 0) < BRIGADE_BLOCKED:
+                continue
+            here = home_static[o.final[r.id]]
+            cands = [x for x in w.my_rovers if x.id != r.id and x.cls != "SCOUT"
+                     and w.manhattan(o.final[r.id], o.final[x.id]) <= w.cfg["transfer_range"]
+                     and home_static[o.final[x.id]] < here and w.cap(x) - o.expected_cargo(x) > 0]
+            for x in sorted(cands, key=lambda x: (home_static[o.final[x.id]], -(w.cap(x) - o.expected_cargo(x)))):
+                if o.transfer(r, x):
+                    self.deliver[x.id] = w.turn + DELIVER_TURNS
+                    break
+
     def deposit_cells(self):
         w = self.w
         r = w.cfg["deposit_range"]
@@ -144,12 +210,32 @@ class Strategy:
         if w.turns_left() <= SPAWN_STOP_TURNS:
             self.mining_upgrades(o)                 # payback check decides if it's still worth it
             return
+        have_scout = any(r.cls == "SCOUT" for r in w.my_rovers)
+        n_miners = sum(1 for r in w.my_rovers if r.cls == "MINER")
+        if SCOUT_OPENER and self.scouts_spawned == 0 and not have_scout and n_miners >= SCOUT_AFTER_MINERS:
+            if o.spawn("SCOUT"):                    # early purchase (70)
+                self.scouts_spawned += 1
+                return
         # economy floor: without Miners there is no income (Carriers can't mine), so Miners come before
         # Standards and upgrades; if we can't afford one yet, save up for it
         miners = sum(1 for r in w.my_rovers if r.cls == "MINER")
+        standards_now = sum(1 for r in w.my_rovers if r.cls == FIGHTER)
+        if self.raided_at is not None and standards_now == 0 and miners >= MIN_MINERS:
+            o.spawn("STANDARD")                     # raided with no defender left: stop feeding Miners to raiders
+            return                                  # (m14: every new Miner died, 0 Standards from turn 125 on)
         if miners < (MIN_MINERS if w.turn < FLOOR_RAISE_TURN else MIN_MINERS_LATE):
             o.spawn("MINER")
             return
+        if (SCOUT_OPENER and not have_scout and 0 < self.scouts_spawned < SCOUT_BUYS
+                and w.turn <= SCOUT_REPLACE_UNTIL):
+            if o.spawn("SCOUT"):                    # our Scout died early: one replacement
+                self.scouts_spawned += 1
+                return
+        # raids have started: ARMOR level 1 first (+40 HP for every rover; raiders had 140-180 HP vs our 100).
+        # Save up for it before buying more Standards.
+        if self.raided_at is not None and w.levels["ARMOR"] == 0 and standards_now >= MIN_DEFENCE:
+            if not o.upgrade("ARMOR"):              # only once we have defenders: saving for it with none left
+                return                              # starved m14 of Standards for 175 turns
         alert, deaths = c.alert(), c.recent_deaths(10)
         fighting = alert > 0 or deaths >= 2
         lv = w.levels["ARMOR"]
@@ -169,10 +255,14 @@ class Strategy:
             want = "STANDARD"
         elif USE_ESCORTS and USE_RELAY and self.escorts.short_threat > 0 and standards < defence_cap:
             want = "STANDARD"                       # guard for a Miner on a threatened field: first
+        elif (USE_OFFENSE and self.offense.wanted() > 0 and standards < defence_cap + STRIKE_SIZE
+              and self.econ.spawn_choice() == "MINER"):
+            want = "STANDARD"                       # strike group, on top of the defence cap, after the relay's needs
         elif (USE_RING and self.ring.short > 0 and standards < defence_cap
               and self.econ.spawn_choice() == "MINER"):
             want = "STANDARD"                       # ring: right after threatened guards, once the relay has its Carriers
-        elif (USE_ESCORTS and USE_RELAY and self.escorts.short > 0 and standards < defence_cap
+        elif (USE_ESCORTS and USE_RELAY and getattr(self.escorts, "buy_calm", True) and self.escorts.short > 0
+              and standards < defence_cap
               and self.econ.spawn_choice() == "MINER"):
             want = "STANDARD"                       # guards for quiet fields once the relay has its Carriers
         else:
@@ -203,10 +293,16 @@ class Strategy:
                 o.upgrade("CARGO")
 
     # ------------------------------------------------------------------ turn
+    def mark(self, name):
+        """Debug timing: elapsed ms at named points of the turn (logged when a turn is slow)."""
+        self.marks.append((name, self.w.elapsed_ms()))
+
     def play(self, o):
         w, p, c = self.w, self.p, self.combat
+        self.marks = []
         c.begin_turn()
         self.update_defence_mode()
+        self.mark('begin')
         loaded = sum(1 for r in w.my_rovers if r.cargo > 0)
         w.end_margin = END_MARGIN + loaded // END_PER_LOADED
         deposit = self.deposit_cells()
@@ -218,19 +314,27 @@ class Strategy:
             self.econ.analyse(p.field(deposit, key="home-static", use_crowd=False),
                               self.enemy_field(), self.econ.death_log)
             self.econ.update_assignments()
+            self.mark('econ')
             # the ring picks its Standards first (it stops raiders before they reach anyone), then the bodyguards
             if USE_RING:
-                self.ring.update(self.enemy_field())
+                self.ring.update(self.enemy_field(), exclude=set(self.offense.strike) if USE_OFFENSE else ())
+                self.mark('ring')
                 c.ring_posts, c.ring_radius = self.ring.posts, RING_LEASH
+            if USE_OFFENSE:
+                self.offense.update(taken=set(self.ring.assign) if USE_RING else set())
             if USE_ESCORTS:
-                self.escorts.update(exclude=set(self.ring.assign) if USE_RING else set())
+                self.escorts.update(exclude=(set(self.ring.assign) if USE_RING else set())
+                                    | (self.offense.members() if USE_OFFENSE else set()))
 
         self.spend(o)
+        self.mark('spend+escorts')
         c.plan_attacks(o)
+        self.mark('attacks')
         p.pin([r.i for r in w.my_rovers if not o.free(r)])   # attackers hold their tiles: path around them
 
         start_cells = {r.i for r in w.my_rovers}
         unsafe = c.unsafe_cells()
+        self.mark('unsafe')
         rock = ord("#")
 
         def targets(avoid):
@@ -248,17 +352,20 @@ class Strategy:
         ringing = self.ring.assign if USE_RING else {}
         if USE_GROUP_HUNT:
             orphans = self.escorts.orphans if USE_ESCORTS else {}
-            hunters = [r for r in w.my_rovers if r.cls == FIGHTER and o.free(r)
+            striking = self.offense.members() if USE_OFFENSE else set()
+            hunters = [r for r in w.my_rovers if r.cls == FIGHTER and o.free(r) and r.id not in striking
                        and (r.id in escorting or r.id in ringing or r.id in orphans or r.cargo < w.cap(r) // 2)]
             leash = dict(self.escorts.leash()) if escorting else {}
             leash.update(self.ring.leash() if ringing else {})
             leash.update({g: (cell, 8) for g, (_t, cell) in orphans.items()})   # hunt around where its Miner died
             hunt_plan = c.plan_hunt(hunters, leash, urgent=set(orphans))
+            self.mark('fields+hunt')
         else:
             hunt = c.hunt_field()
             hunt_plan = {r.id: hunt for r in w.my_rovers
                          if r.cls == FIGHTER and r.id not in escorting and c.hunt_ok(hunt, r) and r.cargo < w.cap(r) // 2}
         flee = None
+        strike_plan = self.offense.plan_strike(home_field) if USE_OFFENSE else {}
 
         wants = []
         why = {}                                    # debug: which branch each Standard took
@@ -270,11 +377,28 @@ class Strategy:
                 break
             if not o.free(r):
                 continue                            # attacking this turn
+            if USE_OFFENSE and r.id == self.offense.raider:
+                res = self.offense.act_raider(r)
+                if res is not None:
+                    wants.append((r, res[0], dict(res[1], priority=1)))
+                continue                            # vault raider: walk onto their vault and stay
             if c.should_flee(r):
                 flee = flee or c.flee_field()
                 wants.append((r, flee, {"priority": 2}))
                 continue
-            engage = r.id in hunt_plan and hunt_plan[r.id] is not None and hunt_plan[r.id] is c.last_hunt_field
+            if r.id in self.deliver:
+                if r.cargo > 0 and w.turn <= self.deliver[r.id]:
+                    wants.append((r, home_field, {"priority": 1, "handoff": True}))
+                    continue
+                del self.deliver[r.id]              # delivered (or gave up): back to its normal job
+            if r.id in strike_plan:
+                sf = strike_plan[r.id]
+                if sf is not None and sf[r.i] > 0 and sf[r.i] < (1 << 29):
+                    wants.append((r, sf, {"priority": 1}))
+                elif r.cargo < w.cap(r):
+                    o.mine(r)
+                continue
+            engage = r.id in hunt_plan and hunt_plan[r.id] is not None and r.id in c.engaging
             if r.id in hunt_plan and r.id in escorting and not engage:
                 pass                                # a guard never waits at a rally point: it goes to its Miner
             elif r.id in hunt_plan:
@@ -284,6 +408,11 @@ class Strategy:
                     wants.append((r, hf, {"priority": 1}))
                 elif r.cargo < w.cap(r):
                     o.mine(r)                       # waiting at the rally point: mine if there's ore
+                continue
+            if r.cls == "SCOUT" and SCOUT_OPENER:
+                sf = self.scout.act(r, p.field(deposit, key="home-static", use_crowd=False), self.enemy_field())
+                if sf is not None and sf[r.i] < (1 << 29) and sf[r.i] > 0:
+                    wants.append((r, sf, {"priority": 0}))
                 continue
             if r.cls == "SCOUT" and r.cargo == 0:
                 sf = self.scout_field()
@@ -321,16 +450,31 @@ class Strategy:
                 homeward = field is home_field and r.cargo > 0
                 wants.append((r, field, {"priority": 1 if homeward else 0, "handoff": homeward}))
         o.plan_moves(wants)
+        self.mark('rovers')
+        self.mark("moves")
         self.hand_in(o, deposit_set)
+        self.brigade(o, p.field(deposit, key="home-static", use_crowd=False))
+        if USE_RELAY:
+            self.econ.observe(o, set(self.escorts.assign) if USE_ESCORTS else ())
         c.free_attacks(o)
+        self.mark("end")
+        if self.marks[-1][1] > SLOW_LOG_MS:
+            prev, parts = 0.0, []
+            for name, t in self.marks:
+                parts.append("%s %.0f" % (name, t - prev))
+                prev = t
+            log("t%d timing (%d rovers, %d enemies): %s" % (w.turn, len(w.my_rovers), len(w.enemies), ", ".join(parts)))
         if getattr(w, "debug", False):
             log("t%d pairs: threat %s needed %s pairs %s short %d | miners %s" % (
                 w.turn, {w.xy(k): v for k, v in self.escorts.threat.items()},
                 {w.xy(k): v for k, v in self.escorts.needed.items()}, sorted(self.escorts.assign.items()),
                 self.escorts.short,
                 ["%d@%s" % (m.id, w.xy(m.i)) for m in w.my_rovers if m.cls == "MINER"]))
-            log("t%d ring: posts %s members %s short %d" % (
-                w.turn, [w.xy(q) for q in self.ring.posts], sorted(self.ring.assign), self.ring.short))
+            log("t%d ring: posts %s members %s short %d | strike %s %s raider %s | scout %s" % (
+                w.turn, [w.xy(q) for q in self.ring.posts], sorted(self.ring.assign), self.ring.short,
+                ["%d@%s" % (x, w.xy(w.rover_by_id[x].i)) for x in self.offense.strike if x in w.rover_by_id],
+                self.offense.state, self.offense.raider,
+                ["%d@%s:%s" % (r.id, w.xy(r.i), self.scout.phase.get(r.id, "-")) for r in w.my_rovers if r.cls == "SCOUT"]))
             log("t%d standards: %s" % (w.turn, " ".join(
                 "%d@%s:%s%s" % (r.id, w.xy(r.i), why.get(r.id, "other"), "" if o.free(r) else "+acted")
                 for r in w.my_rovers if r.cls == FIGHTER)))

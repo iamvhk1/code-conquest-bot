@@ -21,6 +21,7 @@ THREAT_RADIUS = 6        # enemies this close to a field's Miners threaten it
 LEASH = 6                # guards only hunt enemies this close to their Miner
 GUARD_DIST = 1           # a guard this close to its Miner is in position
 GIVE_FRACTION = 0.5      # guards hand ore to an adjacent Carrier once this full
+QUIET_RADIUS = 8         # no enemy this close to its Miner: a full guard may walk its ore home
 REPAIR_DIST = 10         # a pair this far apart (the Miner moved to a far field) is redone with a nearer Standard
 ORPHAN_TURNS = 10        # a guard whose Miner was killed hunts the killers this long before taking a new Miner
 ALWAYS_PAIR = True       # every Miner gets a guard from the start (threat-only pairing was too late: raiders
@@ -58,6 +59,9 @@ class Escorts:
         self.needed = {}
         for f in econ.fields:
             miners = econ.group[f.fid]["miners"]
+            # Tested pairing our free starting Standards with Miners from the start (lean mode too): lead vs
+            # Python 9,229 -> 7,354 and vs raider -804 -> -1,689 on the 16-game set (they are the opening's
+            # income). So before raids start, only threatened/contested fields get guards.
             if miners and (self.always or f.anchor in self.threat or getattr(f, "contested", False)):
                 wanting.extend(miners)
                 self.needed[f.anchor] = len(miners)
@@ -129,6 +133,10 @@ class Escorts:
             for c in self.econ.adjacent_carriers(o, r):
                 if o.transfer(r, c):
                     return None
+        # full, no Carrier to take it and no enemy in sight: walk the ore home and come back (early on there are
+        # no Carriers; guards that just stood there full cost ~2,500 lead in the opening)
+        if r.cargo >= w.cap(r) and not any(w.manhattan(e.i, m.i) <= QUIET_RADIUS for e in w.enemies):
+            return home_field
         if w.manhattan(r.i, m.i) <= GUARD_DIST + 1:
             if r.cargo < w.cap(r) and o.mine(r):
                 return None
