@@ -1,0 +1,73 @@
+# Aatakavala bot: final strategy
+
+How the bot plays as of 2026-12-05, and the test results behind each decision. The full history, every decision with
+its reasons and evidence, and the change log are in [STATUS.md](STATUS.md).
+
+## 1v1 (prelims): aggressive mode
+
+The bot plays in three phases.
+
+| Phase | Turns | What the bot does |
+|---|---|---|
+| Economy | 0 to ~90 | Relay economy: Miners hand ore to Carriers. Carriers are sized on how much ore Miners really dig. Miners hand over full loads, and each Miner has its own Carrier. |
+| Army | from 80 | Builds up to 2 → 8 → 14 → 18 → 21 Standards. From turn 115, buys WEAPON and ARMOR alternately up to level 3. |
+| Attack | from 140 | Attacks anywhere on the map, enemy Miners and Carriers first. Uses group fighting with focus fire. With no enemy in sight, it marches on their base area. |
+
+**Evidence:** 87–13 against the five opponent clones on the tournament maps, where the earlier defensive bot went
+41–59. Also 20–0 against the Python starter, 15–5 against our raider, and 39–1 against the farming bots.
+
+## 4-player (finals): the 4-player plan
+
+This plan switches on automatically when a game has more than 2 players.
+
+- Relay economy, protected by bodyguards and the outer ring.
+- Buys WEAPON and ARMOR up to the strongest opponent's levels once enemy Standards come near.
+- From turn 220, strikes the leader only, meaning the richest opponent.
+
+**Evidence:**
+
+| Plan | 1st places vs aggressive lobbies | 1st places vs farming lobbies |
+|---|---|---|
+| **4-player plan (current)** | 29 / 40 | 28 / 40 |
+| Aggressive mode | 23 / 40 | 26 / 40 |
+| Defensive (bodyguards + ring only) | 3 / 40 | not tested |
+
+The 4-player plan never finished last in these 80 games.
+
+## Switched off
+
+Each of these is still in the code and can be turned back on with one setting.
+
+| Off | Why |
+|---|---|
+| Scout | Cost 1,000–1,300 per game whenever it was bought, and saved about one mine hit per game |
+| Bodyguards and ring in 1v1 | 87–13 without them, 82–18 with them: the army does the defending |
+| Offence module (strike group, end-of-game vault raid) | Cost more than it gained; the vault raid worked in 1 of 16 games. Aggressive mode replaced it |
+| "Doorstep" rule (fields near an enemy vault count as contested) | Made results worse on m14 and against the raider |
+
+## Always on
+
+- **Mines:** buys SENSOR level 1, and every mine found is mirrored to its symmetric spot.
+- **Movement:** all rovers' moves are planned together. Blocked loaded rovers swap cargo in corridors, and a bucket brigade passes cargo through jams. Rovers next to the vault hand cargo in.
+- **End of game:** rovers leave for home with a margin that grows with the crowd, and keep the deposit tiles clear.
+- **Fighting:** the bot attacks the enemy it can kill fastest with everyone in reach (focus fire), and each enemy cluster is fought by one group. Standards defend workers under attack. Miners step in beside their bodyguard. Carriers never fight.
+- **Spending:** never fewer than 2 Miners early or 4 Miners later. Buys DRILL and CARGO when they pay back. Never saves up for ARMOR while it has no defenders.
+
+## How it's tested
+
+| Test | Detail |
+|---|---|
+| Maps | The tournament maps (32×32, 45% rock, seeds 1–10), rebuilt from our prelim replays. Run with `python3 tools/bench.py --prelim` |
+| Opponent clones | victor, spiders, mechanicode, algoriots and devdynasty, built from the prelim replays. Run all five with `bash tools/clone_suite.sh <label> <botdir>` |
+| Farming bots | `clone_farmer` and `clone_turtle` |
+| 4-player games | `python3 tools/ffa.py --opps a,b,c` |
+| Other opponents | The raider in three strengths, the Python and C++ starter bots, and unknown maps (`--seeds`) |
+| Rule | A change is kept only when a larger test confirms it. 8-game results were often noise |
+
+## Still open
+
+1. Upload `dist/mybot.zip` on the Submit page and press **Make active**. The site still runs the Dec 4 version.
+2. Optional improvements:
+   - a fighting retreat to our vault when outnumbered;
+   - a closer look at victor-style economies (Carrier-to-Carrier chains);
+   - a 4-player check once the finals' map size is known.

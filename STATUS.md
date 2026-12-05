@@ -15,7 +15,8 @@ Status: ✅ done · 🔨 in progress · ⏳ next · 💤 later · ❌ dropped
   - **Defence** ([combat.py](mybot/combat.py), [escort.py](mybot/escort.py), [ring.py](mybot/ring.py)): adaptive (lean until raiders are seen on our half, then bodyguards for every Miner + outer ring + ARMOR); early warning pairs existing Standards; group hunting with focus fire; workers flee or fight beside their guard; Carriers never fight.
   - **Movement**: planned together, cargo handoff, bucket brigade through jams, hand-in at the vault.
   - **Off by default**: Scout ([scout.py](mybot/scout.py), your decision after tests), offence ([offense.py](mybot/offense.py)).
-- **Latest results (current version, no Scout):**
+- **Strategy now: aggressive mode** (see "Prelim games and opponent clones"): 87–13 vs the five opponent clones on the tournament maps.
+- **Earlier results (defensive version, no Scout):**
 
 | Test | Record | Avg lead |
 |---|---|---|
@@ -39,6 +40,69 @@ Status: ✅ done · 🔨 in progress · ⏳ next · 💤 later · ❌ dropped
   - Upload statuses on the site: queued → compiling → ready (or failed). The leaderboard is updated by hand after each round.
 
 ---
+
+## Prelim games (Dec 4–5) and opponent clones
+
+**Our prelim record: 13–10**, played by the old version still active on the site (Dec 4, 5:59 pm). Replays in [Aatakavala/](Aatakavala/).
+
+- **Tournament maps** are not the public 20: all 32×32, 45% rock, 7 ore clusters, seeds 1–10, one config. [tools/prelim_maps.py](tools/prelim_maps.py) rebuilds them from the replays; our engine generates **identical** maps (9/9 verified; seed 9 added unverified). Play them with `python3 tools/bench.py --prelim`.
+- **Opponents, from their replays:**
+
+| Opponent | Our record | How they play |
+|---|---|---|
+| victor_best_boy | 0–3 (lost by 8–11k) | Relay economy: ~14 Miners + 20–23 Carriers, Carrier-to-Carrier chains (~20k ore passed), DRILL/CARGO 3 by ~165; a few Standards from ~130 hunt our Miners on our half |
+| Spiders | 0–2 (**wiped out** at turn ~210) | Walking Miners until ~100, then ~16 Standards in 40 turns, WEAPON/ARMOR 3, attack wave on our half from ~143 |
+| Mechanicode | 0–2 (lost by 150–400) | Miners only (up to 23), walking, no fighting; CARGO 1–3 first (by turn 110), then SENSOR, DRILL |
+| AlgoRiots | 1–3 (mostly close) | ~26 Miners, 3 Carriers, a Scout, 6–12 Standards; DRILL/CARGO then WEAPON/ARMOR; late raids on our Miners (~237) |
+| DevDynasty, Theta_Sigma | 4–0 | Early harassers: WEAPON first, Standards hit our Miners from ~92–105 |
+| BlackOps, Mystery_Molecules, Zenith_Spartans, ExplorerX | 7–0 | Mixed, smaller economies |
+
+- **Clones** ([tools/bots/clones/clone.py](tools/bots/clones/clone.py), folders `tools/bots/clone_<name>`): victor, spiders, mechanicode, algoriots, devdynasty. Built on our frozen Dec 5 bot ([tools/bots/base_dec5](tools/bots/base_dec5)) with each team's purchases, upgrade order (with turns), army size over time and attack timing from the replays. Checked against the replays on p04: unit mix and upgrades match; victor and mechanicode mine ~25–30% less than the real teams (so slightly easier).
+- **Baseline, current bot (Dec 5, no Scout) vs the clones, all 10 prelim maps × both seats (100 games):**
+
+| Clone | Record | Avg lead |
+|---|---|---|
+| spiders | **1–19** | −4,231 |
+| victor | **6–14** | −2,976 |
+| devdynasty | **5–15** | −1,622 |
+| algoriots | 10–10 | −98 |
+| mechanicode | 19–1 | +6,332 |
+| **Total** | **41–59** | |
+
+  These clones are much harder for us than the starter bots or our raider: real teams' armies (WEAPON/ARMOR, mass Standards) and economies beat us. Run with `bash tools/clone_suite.sh <label> <botdir>`.
+- **Why we lost the fights:** we never bought WEAPON. Their Standards hit twice as hard (WEAPON 2–3 vs our 0), so we lost fights even with more Standards (vs victor: 13 vs 7 Standards at turn 200, still 21 losses for 12 kills; vs Spiders 50 losses for 8 kills).
+- **All-in aggression wins this field:** the Spiders clone beat every other clone (victor 17–3, mechanicode 18–2, algoriots 18–2, devdynasty 17–3) and our defensive bot 19–1.
+- **Aggressive mode (now on, `AGGRESSIVE = True`):** our relay economy, an army on a schedule (2 → 8 → 14 → 18 → 21 Standards from turns 80–175), WEAPON/ARMOR alternating to 3 from turn 115, attack anywhere from turn 140 (march on the enemy base area when nothing is in sight). Bodyguards and ring off (the army defends).
+
+| vs clone (10 prelim maps × 2 seats) | Defensive (before) | Aggressive + bodyguards/ring | **Aggressive, plain (current)** |
+|---|---|---|---|
+| victor | 6–14 | 17–3 | **18–2** (+5,626) |
+| spiders | 1–19 | 10–10 | **13–7** (+1,551) |
+| devdynasty | 5–15 | 17–3 | **17–3** (+4,869) |
+| algoriots | 10–10 | 18–2 | **19–1** (+6,394) |
+| mechanicode | 19–1 | 20–0 | **20–0** (+6,384) |
+| **Total** | **41–59** | 82–18 | **87–13** |
+
+  Also on the prelim maps: vs Python 20–0, vs raider 15–5. `dist/mybot.zip` rebuilt with it.
+
+**4-player (finals) plan** — switched on automatically when a game has more than 2 players (`FFA_MODE`); 1v1 stays aggressive. Tested with [tools/ffa.py](tools/ffa.py): our bot in every seat of 5 prelim maps (4-player layout, 32×32), two clone line-ups (spiders/victor/algoriots and devdynasty/mechanicode/spiders), 40 games each:
+
+| 4-player plan | 1st places | Avg place | 4th places | Avg margin to best opponent |
+|---|---|---|---|---|
+| Defensive (bodyguards + ring) | 3 / 40 | 2.75 | 8 | −6,196 |
+| Aggressive mode | 23 / 40 | 1.85 | 5 | −1,276 |
+| **Hybrid (current): economy + bodyguards + ring, WEAPON/ARMOR matched to the strongest opponent once their Standards come near, strike on the LEADER (richest opponent) from turn 220** | **29 / 40** | **1.43** | **0** | **+1,250** |
+
+  Caveat: the clones are mostly aggressive; the finals' map size and lobby are unknown.
+- **Farming-lobby check** (your hypothesis: peaceful lobbies might reward pure farming). New farming bots: `clone_farmer` (relay economy, DRILL/CARGO 3, no Standards, never attacks) and `clone_turtle` (same + 4–6 defending Standards with WEAPON/ARMOR 2). Line-ups farmer/turtle/mechanicode and farmer/base_dec5/turtle, 40 games per plan:
+
+| 4-player plan | vs farmers: 1st places (avg place) | vs aggressive clones | Combined firsts |
+|---|---|---|---|
+| Aggressive | 26 / 40 (1.40) | 23 / 40 | 49 / 80 |
+| **Hybrid (current)** | 28 / 40 (1.30) | **29 / 40** | **57 / 80** |
+| Farm + defend only (no late strike) | 29 / 40 (1.28) | n/a | n/a |
+
+  Farming lobbies don't punish aggression much, and pure farming is only marginally ahead (within noise). **Hybrid kept**: best vs fighters, level vs farmers, never last in 80 games. 1v1 aggressive vs farmers on the prelim maps: farmer 20–0, turtle 19–1.
 
 ## Decisions and strategy (and why)
 
@@ -292,6 +356,10 @@ python tools/package.py                   # -> dist/mybot.zip, checked against t
 
 ## Change log
 - **2026-12-05:**
+  - Farming bots (farmer, turtle) built; hybrid 4-player plan holds in farming lobbies too (28/40 firsts vs 29 for pure farming, 26 aggressive).
+  - 4-player plan (hybrid: defend + farm, matched weapons, late strike on the leader): 29/40 firsts vs 23 for aggressive and 3 for defensive. On automatically in games with more than 2 players. `tools/ffa.py` added.
+  - **Aggressive mode** (your call): 41–59 → **87–13** vs the five clones on the tournament maps. Bodyguards and ring off.
+  - Prelim replays analysed (13–10 with the old bot). Tournament maps rebuilt exactly (`--prelim`). Five opponent clones built for testing.
   - m02/m14 investigated: Scout side effects (zone, deaths), defence starvation, a corridor gridlock (bucket brigade), transfer order bug. Scout removed (your decision): vs raider 40 games 29–11, +1,551.
   - Offence module built and tested; off by default (costs more than it gains against all test opponents). Also found: the current bot only edges v1 head-to-head on m02/m04/m10/m14 (5–3, lead +352).
   - Early warning built (warning-only version kept). Your t77 retreat question: retreating was correct (2 vs 3, strength 8,000 vs 18,000); proposed fix still open: fighting retreat to our vault turret.

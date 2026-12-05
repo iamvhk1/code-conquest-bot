@@ -86,12 +86,16 @@ class Combat:
         # the Scout doesn't extend our zone: on lookout near the enemy's side it made every enemy it saw a
         # "threat" (alert, Standards bought, hunts far away), which wrecked m02 vs Python (10,683 -> 2,750)
         workers = [r.i for r in w.my_rovers if r.cls not in (FIGHTER, "SCOUT")]
-        self.zone_enemies = [e for e in self.enemies if self._in_zone(e.i, others, workers)]
+        owner = getattr(self, "attack_owner", None)          # 4-player strike: that player's rovers, anywhere
+        self.zone_enemies = [e for e in self.enemies
+                             if (owner is not None and e.owner == owner) or self._in_zone(e.i, others, workers)]
         for e in self.zone_enemies:
             self.sightings[e.id] = (w.turn, e.i, e.cls)
         self.sightings = {k: v for k, v in self.sightings.items() if w.turn - v[0] <= SIGHTING_MEMORY}
 
     def _in_zone(self, i, enemy_vaults, workers):
+        if getattr(self, "attack_mode", False):
+            return True                     # aggressive mode, attack phase: every enemy is a target, anywhere
         w = self.w
         d_home = w.manhattan(i, w.home_i)
         if all(d_home <= w.manhattan(i, v) + ZONE_MARGIN for v in enemy_vaults):
@@ -352,8 +356,9 @@ class Combat:
         targets = self.hunt_targets
         leash = leash or {}
         groups = {}
+        attacking = getattr(self, "attack_mode", False) or getattr(self, "attack_owner", None) is not None
         for r in hunters:
-            if field[r.i] > HUNT_MAX_COST:
+            if field[r.i] > HUNT_MAX_COST and not attacking:
                 continue
             near = targets
             if r.id in leash:

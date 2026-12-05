@@ -17,9 +17,22 @@ from scout import Scout
 from offense import Offense, STRIKE_SIZE
 
 USE_RELAY = True             # Miners stay in assigned fields and hand ore to Carriers (economy.py)
-USE_ESCORTS = True           # Standards guard threatened Miner fields (escort.py)
+USE_ESCORTS = False          # bodyguards (escort.py): off in aggressive mode, the army defends (clone tests: 87-13 plain vs 82-18 with)
 USE_GROUP_HUNT = True        # Standards gather and go in together (combat.plan_hunt)
-USE_RING = True              # outer ring of Standards on the enemy's approach routes (ring.py)
+USE_RING = False             # outer ring (ring.py): off in aggressive mode (same test)
+# Aggressive mode (2026-12-05, from the prelim replays: the Spiders-style clone beat every other clone 89-11 and
+# our defensive bot 19-1). Relay economy first, then a timed army with WEAPON/ARMOR to 3, then an attack wave.
+AGGRESSIVE = True
+ARMY_PLAN = [(80, 2), (100, 8), (115, 14), (130, 18), (175, 21)]   # (from turn, Standards wanted)
+ARMY_UPGRADES_FROM = 115     # WEAPON and ARMOR, alternating, up to level 3, from this turn
+ATTACK_FROM = 140            # Standards hunt anywhere from this turn; with nothing in sight they march on the enemy
+MARCH_RING = (3, 6)          # march goal: this many tiles past the enemy turret's range around their vault
+# 4-player games (finals): a separate plan, switched on automatically when there are more than 2 players.
+# Economy + bodyguards + ring (no all-in: attacking one opponent lets the other two grow), WEAPON/ARMOR matched to the
+# strongest opponent once their Standards have come near us, and from FFA_STRIKE_FROM a strike on the LEADER only.
+FFA_MODE = True
+FFA_STRIKE_FROM = 220
+FFA_MATCH_WEAPONS = True
 USE_OFFENSE = False          # strike group + vault raid (offense.py): tested 2026-12-05, costs more than it gains (STATUS.md)
 # Adaptive defence: lean economy (guards only on threatened fields, no ring) until the first enemy Standard is seen
 # on our half; from then on every Miner gets a bodyguard and the ring is up, for the rest of the game.
@@ -80,6 +93,10 @@ SCOUT_REPLACE_UNTIL = 150    # no replacement after this turn
 class Strategy:
     def __init__(self, world, pather):
         self.w, self.p = world, pather
+        self.ffa = FFA_MODE and world.P >= 3
+        if self.ffa:                        # 4-player plan: defend and farm, strike the leader late
+            global AGGRESSIVE, USE_ESCORTS, USE_RING
+            AGGRESSIVE, USE_ESCORTS, USE_RING = False, True, True
         self.combat = Combat(world, pather)
         self.econ = Economy(world, pather)
         self.escorts = Escorts(world, pather, self.econ, self.combat)
@@ -205,8 +222,74 @@ class Strategy:
         return out
 
     # ------------------------------------------------------------------ spending
+    def army_target(self):
+        want = 0
+        for t0, k in ARMY_PLAN:
+            if self.w.turn >= t0:
+                want = k
+        return want
+
+    def spend_aggressive(self, o):
+        """Aggressive mode: economy first, then the army on ARMY_PLAN, then WEAPON/ARMOR to 3, then the economy."""
+        w = self.w
+        if w.turns_left() <= SPAWN_STOP_TURNS:
+            self.mining_upgrades(o)
+            return
+        n = {k: sum(1 for r in w.my_rovers if r.cls == k) for k in ("STANDARD", "MINER", "CARRIER")}
+        if n["MINER"] < (MIN_MINERS if w.turn < FLOOR_RAISE_TURN else MIN_MINERS_LATE):
+            o.spawn("MINER")
+            return
+        if n["STANDARD"] < self.army_target():
+            o.spawn("STANDARD")
+            return
+        if w.turn >= ARMY_UPGRADES_FROM:
+            maxlv = w.cfg["max_level"]
+            order = sorted(("WEAPON", "ARMOR"), key=lambda u: (w.levels[u], u != "WEAPON"))
+            for up in order:
+                lv = w.levels[up]
+                if lv < maxlv:
+                    if not o.upgrade(up) and o.budget < w.stats.upgrade_cost(lv + 1):
+                        return                      # save up for it
+                    break
+        if MINE_PLAN == "sensor" and w.levels["SENSOR"] == 0 and o.budget >= w.stats.upgrade_cost(1) + SENSOR_RESERVE:
+            o.upgrade("SENSOR")
+        self.mining_upgrades(o)
+        o.spawn(self.econ.spawn_choice() if USE_RELAY else "MINER")
+
+    def leader(self):
+        """The richest opponent still alive (4-player strike target)."""
+        w = self.w
+        best, bank = None, -1
+        for q, info in w.players.items():
+            if q != w.me and info.get("alive", True) and info.get("bank", 0) > bank:
+                best, bank = q, info.get("bank", 0)
+        return best
+
+    def match_weapons(self, o):
+        """Buy WEAPON/ARMOR up to the strongest opponent's levels (their levels come every turn)."""
+        w = self.w
+        for up in ("WEAPON", "ARMOR"):
+            top = max((info["levels"].get(up, 0) for q, info in w.players.items() if q != w.me), default=0)
+            if w.levels[up] < top and o.upgrade(up):
+                return True
+        return False
+
+    def march_field(self):
+        """Attack phase, nothing in sight: march on the enemy's base area, just outside their turret's range."""
+        w = self.w
+        tr = w.cfg["turret_range"]
+        lo, hi = MARCH_RING
+        target = getattr(self.combat, "attack_owner", None)
+        goals = [i for q, v in w.vaults.items() if q != w.me and (target is None or q == target)
+                 for i in w.disc(w.idx(*v), tr + hi)
+                 if tr + lo <= w.manhattan(i, w.idx(*v)) <= tr + hi and w.terrain[i] != ord("#") and i not in w.mines]
+        return self.p.field(goals, key="march") if goals else None
+
     def spend(self, o):
         w, c = self.w, self.combat
+        if AGGRESSIVE:
+            self.spend_aggressive(o)
+            return
         if w.turns_left() <= SPAWN_STOP_TURNS:
             self.mining_upgrades(o)                 # payback check decides if it's still worth it
             return
@@ -241,6 +324,8 @@ class Strategy:
         lv = w.levels["ARMOR"]
         if fighting and lv < ARMOR_MAX and w.bank >= w.stats.upgrade_cost(lv + 1) + ARMOR_RESERVE:
             o.upgrade("ARMOR")
+        if FFA_MATCH_WEAPONS and (fighting or self.raided_at is not None):
+            self.match_weapons(o)
         if MINE_PLAN == "sensor" and w.levels["SENSOR"] == 0 and w.bank >= w.stats.upgrade_cost(1) + SENSOR_RESERVE:
             o.upgrade("SENSOR")
         self.mining_upgrades(o)
@@ -300,6 +385,9 @@ class Strategy:
     def play(self, o):
         w, p, c = self.w, self.p, self.combat
         self.marks = []
+        c.attack_mode = AGGRESSIVE and w.turn >= ATTACK_FROM and w.turns_left() > SPAWN_STOP_TURNS // 2
+        c.attack_owner = (self.leader() if self.ffa and w.turn >= FFA_STRIKE_FROM
+                          and w.turns_left() > SPAWN_STOP_TURNS // 2 else None)
         c.begin_turn()
         self.update_defence_mode()
         self.mark('begin')
@@ -409,6 +497,13 @@ class Strategy:
                 elif r.cargo < w.cap(r):
                     o.mine(r)                       # waiting at the rally point: mine if there's ore
                 continue
+            if ((c.attack_mode or c.attack_owner is not None) and r.cls == FIGHTER and r.id not in escorting
+                    and r.id not in ringing
+                    and r.cargo < w.cap(r)):
+                mf = self.march_field()             # attack phase and no target for it: march on the enemy
+                if mf is not None and mf[r.i] > 0 and mf[r.i] < (1 << 29):
+                    wants.append((r, mf, {"priority": 0}))
+                    continue
             if r.cls == "SCOUT" and SCOUT_OPENER:
                 sf = self.scout.act(r, p.field(deposit, key="home-static", use_crowd=False), self.enemy_field())
                 if sf is not None and sf[r.i] < (1 << 29) and sf[r.i] > 0:

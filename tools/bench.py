@@ -40,6 +40,8 @@ def play(m, seat, bot, opp, turns, extra):
     cmd = [os.path.join(ENGINE, "conquest"), "-q", "-s", str(m["seed"]), "--width", str(m["width"]),
            "--height", str(m["height"]), "--replay", os.path.join(d, "replay.json"),
            "--results", os.path.join(d, "results.json"), "--logs", os.path.join(d, "logs")]
+    for kv in m.get("set", []):                 # map-specific config (prelim maps)
+        cmd += ["--set", kv]
     if turns:
         cmd += ["--turns", str(turns)]
     for kv in extra:
@@ -71,6 +73,9 @@ def main():
     ap.add_argument("--bot", default=os.path.join(KIT, "mybot"))
     ap.add_argument("--vs", default="python", help="python, cpp, idle or a bot folder")
     ap.add_argument("--maps", default="all", help="comma-separated ids, or all")
+    ap.add_argument("--prelim", action="store_true",
+                    help="play the prelim tournament maps (Engine/maps/prelim_maps.json, from tools/prelim_maps.py); "
+                         "--maps then takes ids like p01,p05")
     ap.add_argument("--seeds", default=None,
                     help="unknown maps instead: comma-separated seeds (sizes cycle through the public map sizes), "
                          "or a range like 1001-1010")
@@ -88,7 +93,12 @@ def main():
     bot = os.path.abspath(a.bot)
     opp = os.path.abspath(OPPONENTS.get(a.vs, a.vs))
     maps = json.load(open(os.path.join(ENGINE, "maps", "maps.json")))["maps"]
-    if a.seeds:
+    if a.prelim:
+        maps = json.load(open(os.path.join(ENGINE, "maps", "prelim_maps.json")))["maps"]
+        if a.maps != "all":
+            want = set(a.maps.split(","))
+            maps = [m for m in maps if m["id"] in want]
+    elif a.seeds:
         sizes = sorted({(m["width"], m["height"]) for m in maps})
         if "-" in a.seeds:
             lo, hi = map(int, a.seeds.split("-"))

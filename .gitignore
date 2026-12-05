@@ -17,3 +17,6 @@ dist/
 
 # debug flag for mybot (echo commands to stderr)
 .log_commands
+
+# duplicate prelim replay (identical to Aatakavala_vs_BlackOps_seed4.json)
+Aatakavala/*Copy.json
