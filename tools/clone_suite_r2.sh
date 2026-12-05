@@ -3,7 +3,7 @@
 KIT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$KIT" || exit 1
 LABEL=$1; BOT=${2:-mybot}
-MAPS=$(python3 -c "import json; print(','.join(m['id'] for m in json.load(open('Engine/maps/prelim_maps.json'))['maps'] if m['id'].startswith('r')))")
+MAPS=$(python3 -c "import json; print(','.join(m['id'] for m in json.load(open('Engine/maps/prelim_maps.json'))['maps'] if m['id'].startswith('r0')))")
 CLONES=${CLONES:-"victor_r2 codex1 zenith randombot aegis devdynasty_r2 algoriots_r2 spiders_r2 mystery"}
 for n in $CLONES; do
   python3 tools/bench.py --bot "$BOT" --prelim --maps "$MAPS" --vs tools/bots/clone_$n --out .cq/r2_${LABEL}_$n -j ${J:-14} > .cq/r2_${LABEL}_$n.txt 2>&1

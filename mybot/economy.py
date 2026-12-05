@@ -65,6 +65,7 @@ class Economy:
         self.fields = []
         self.cell_field = {}
         self.escorts = None          # set by the strategy: guards' ore also needs Carriers
+        self.reserved = set()        # Carriers the strategy uses elsewhere (cap mode's front Carriers)
         self.death_log = []          # (turn, cell) where our rovers died, kept DEATH_MEMORY turns
         self.output = {}             # class -> measured ore dug per rover per turn (Miners, guard Standards)
 
@@ -209,7 +210,7 @@ class Economy:
     def update_assignments(self):
         w = self.w
         alive = {r.id: r for r in w.my_rovers}
-        self.assign = {k: v for k, v in self.assign.items() if k in alive}
+        self.assign = {k: v for k, v in self.assign.items() if k in alive and k not in self.reserved}
         self.waiting = {k: v for k, v in self.waiting.items() if k in alive}
         self.group = {f.fid: {"miners": [], "carriers": []} for f in self.fields}
         for rid, anchor in list(self.assign.items()):
@@ -239,7 +240,7 @@ class Economy:
                 g["carriers"] = g["carriers"][extra:]
 
         for r in w.my_rovers:                       # unassigned Carriers: field short of the most Carriers
-            if r.cls != "CARRIER" or r.id in self.assign:
+            if r.cls != "CARRIER" or r.id in self.assign or r.id in self.reserved:
                 continue
             best, gap = None, 0
             for f in self.fields:

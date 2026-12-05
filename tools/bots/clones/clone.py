@@ -8,7 +8,8 @@ Each clone folder has bot.py: `run("<profile>")`. A profile:
   max_miners  stop buying Miners at this many
   upgrades    ordered [(name, level, earliest turn)]; the next one is bought once affordable (+reserve)
   army        [(from turn, Standards wanted)]: bought before the economy while short
-  attack      turn from which Standards hunt anywhere on the map (our workers first) instead of defending
+  attack      turn from which Standards hunt anywhere on the map (our workers first) and march on the enemy
+  raiders     at most this many Standards march (the rest stay home); default: all
   scout       buy one Scout early
 """
 import os
@@ -115,9 +116,62 @@ PROFILES = {
                               ("ARMOR", 1, 129), ("CARGO", 2, 157), ("WEAPON", 1, 205), ("ARMOR", 2, 208),
                               ("DRILL", 3, 210), ("WEAPON", 2, 219), ("WEAPON", 3, 235), ("ARMOR", 3, 244)],
                     army=[(200, 5), (214, 9)], attack=200),
+    # ---- Round 3 (seeds 6383056xx; our weapon-matching aggressive bot went 8-24). Most teams turned military;
+    # several fight mostly on their own half, but ALL of them came onto our half: attack = the median turn their
+    # first Standard crossed (first version had attack=None for the home-fighters: replicas reached our half only
+    # at ~234 vs ~127 for the real teams, and we beat them 46-14). ----
+    # 4-0 vs us, wiped us twice. Standard at turn 1, small economy (4-5 Miners, 6 Carriers), 28 Standards by 200,
+    # WEAPON/ARMOR 3 by ~160, attacks our half from ~111.
+    "bots": dict(relay=True, econ="relay", max_miners=6, scout=False,
+                 upgrades=[("CARGO", 1, 62), ("DRILL", 1, 76), ("CARGO", 2, 91), ("ARMOR", 1, 93),
+                           ("WEAPON", 1, 108), ("ARMOR", 2, 111), ("WEAPON", 2, 122), ("WEAPON", 3, 147),
+                           ("ARMOR", 3, 162)],
+                 army=[(1, 3), (66, 4), (85, 6), (96, 7), (108, 10), (118, 14), (130, 18), (139, 22), (200, 28)],
+                 attack=111),
+    # bots, closer to the real games (2026-12-05 night): only half its Standards raid, the rest stay home (their real
+    # Standards spent 22-41% of turns 100-250 on our half, and their workers were almost never touched: 0-2 lost)
+    "bots2": dict(relay=True, econ="relay", max_miners=6, scout=False,
+                  upgrades=[("CARGO", 1, 62), ("DRILL", 1, 76), ("CARGO", 2, 91), ("ARMOR", 1, 93),
+                            ("WEAPON", 1, 108), ("ARMOR", 2, 111), ("WEAPON", 2, 122), ("WEAPON", 3, 147),
+                            ("ARMOR", 3, 162)],
+                  army=[(1, 3), (66, 4), (85, 6), (96, 7), (108, 10), (118, 14), (130, 18), (139, 22), (200, 28)],
+                  attack=111, raid_share=0.5),
+    # 4-0 vs us. Balanced (10-12 Miners, 7 Carriers), WEAPON/ARMOR from ~77, 45-56 Standards bought per game
+    # (replacing losses); fights mostly on its own half.
+    "randombot_r3": dict(relay=True, econ="relay", max_miners=12, scout=False,
+                         upgrades=[("CARGO", 1, 55), ("DRILL", 1, 66), ("SENSOR", 1, 74), ("WEAPON", 1, 77),
+                                   ("ARMOR", 1, 81), ("WEAPON", 2, 88), ("ARMOR", 2, 133), ("CARGO", 2, 143),
+                                   ("DRILL", 2, 157), ("CARGO", 3, 182), ("ARMOR", 3, 186), ("WEAPON", 3, 199)],
+                         army=[(45, 3), (64, 4), (76, 5), (92, 6), (103, 7), (115, 8), (122, 9), (131, 11),
+                               (200, 15), (250, 21)], attack=96, raiders=2),
+    # 3-2 vs us. Slow relay economy, Standards from ~87 growing to ~18, WEAPON/ARMOR 2; fights on its own half.
+    "sayash": dict(relay=True, econ="relay", max_miners=11, scout=False,
+                   upgrades=[("CARGO", 1, 110), ("ARMOR", 1, 120), ("WEAPON", 1, 140), ("CARGO", 2, 156),
+                             ("ARMOR", 2, 170), ("WEAPON", 2, 179), ("WEAPON", 3, 230), ("ARMOR", 3, 240)],
+                   army=[(87, 3), (113, 4), (141, 6), (162, 9), (185, 14), (200, 18)], attack=146, raiders=2),
+    # 2-0 vs us. Big early Miner economy (16-18 Miners by 100, 4 Carriers), CARGO/DRILL early, WEAPON/ARMOR 3 by
+    # ~164, ~17 Standards; fights on its own half.
+    "fuckall": dict(relay=True, econ="miners", max_miners=18, max_carriers=4, scout=False,
+                    upgrades=[("CARGO", 1, 31), ("DRILL", 1, 47), ("SENSOR", 1, 68), ("ARMOR", 1, 69),
+                              ("WEAPON", 1, 104), ("CARGO", 2, 118), ("WEAPON", 2, 119), ("CARGO", 3, 128),
+                              ("DRILL", 2, 130), ("ARMOR", 2, 140), ("WEAPON", 3, 161), ("ARMOR", 3, 164)],
+                    army=[(64, 3), (101, 5), (109, 7), (141, 13), (180, 17)], attack=82, raiders=3),
+    # 3-3 vs us. Walking Miners (~15), then a big army (up to 52 bought) with WEAPON/ARMOR 3; fights on its own half.
+    "spiders_r3": dict(relay=False, econ="miners", max_miners=15, scout=False,
+                       upgrades=[("DRILL", 1, 46), ("CARGO", 1, 49), ("WEAPON", 1, 115), ("ARMOR", 1, 120),
+                                 ("WEAPON", 2, 143), ("ARMOR", 2, 145), ("WEAPON", 3, 175), ("ARMOR", 3, 192)],
+                       army=[(100, 5), (115, 10), (133, 16), (150, 20)], attack=150),
+    # 1-0 vs us. Pure economy: ~12 Miners, 24+ Carriers, CARGO/DRILL 3 by ~160, a few Standards late; never attacks.
+    "ganga": dict(relay=True, econ="relay", max_miners=12, scout=True,
+                  upgrades=[("CARGO", 1, 82), ("CARGO", 2, 119), ("DRILL", 1, 144), ("DRILL", 2, 145),
+                            ("CARGO", 3, 154), ("DRILL", 3, 160), ("ARMOR", 1, 161), ("ARMOR", 2, 163),
+                            ("ARMOR", 3, 176), ("SENSOR", 1, 177), ("WEAPON", 1, 178), ("WEAPON", 2, 179),
+                            ("WEAPON", 3, 182)],
+                  army=[(180, 5), (200, 8)], attack=131, raiders=1),
 }
 
 UPGRADE_RESERVE = 20
+RECKLESS_ENGAGE = 0.5       # replicas engage when at least half as strong (our bot waits for 1.2x)
 SAVE_MIN_MINERS = 6       # ... but only once it has this many Miners (the real teams could afford it)
 SAVE_AFTER = 15           # an upgrade this many turns overdue makes the clone save up for it
 
@@ -176,7 +230,51 @@ def run(name):
             return field is not None
         return _orig_hunt_ok(self, field, r)
     combat.Combat.hunt_ok = hunt_ok
+
+    # march: in the attack phase, Standards with nothing to hunt walk towards the enemy's side (the first replicas only
+    # reacted to enemies in sight, so they reached our half at turn ~229 vs ~127 for the real teams)
+    _orig_plan = combat.Combat.plan_hunt
+
+    def plan_hunt(self, hunters, *args, **kw):
+        out = _orig_plan(self, hunters, *args, **kw)
+        w = self.w
+        if prof["attack"] is None or w.turn < prof["attack"]:
+            return out
+        # every Standard raids in the attack phase, loot or not (a Standard more than half full used to stay out,
+        # and replica Standards mine, so most never marched)
+        stds = [r for r in w.my_rovers if r.cls == "STANDARD"]
+        free = sorted((r for r in stds if r.id not in out), key=lambda r: r.id)
+        k = prof.get("raiders")
+        if prof.get("raid_share") is not None:
+            k = int(len(stds) * prof["raid_share"])
+        if k is not None:
+            free = free[:max(0, k - sum(1 for r in stds if r.id in out))]
+        if not free:
+            return out
+        # raid where the enemy's workers are: last seen, else their fields around their vault (the real teams went
+        # for our Miners), not just the edge of the turret
+        tr = w.cfg["turret_range"]
+        goals = [r.i for t, r in w.enemy_seen.values() if r.cls in ("MINER", "CARRIER") and w.turn - t <= 20
+                 and all(w.manhattan(r.i, v) > tr + 1 for v in self.enemy_vaults)]
+        if not goals:
+            goals = [i for v in self.enemy_vaults for i in w.disc(v, tr + 10)
+                     if tr + 3 <= w.manhattan(i, v) <= tr + 10 and w.terrain[i] != ord("#") and w.ore[i] > 0]
+        if not goals:
+            goals = [i for v in self.enemy_vaults for i in w.disc(v, tr + 6)
+                     if tr + 3 <= w.manhattan(i, v) <= tr + 6 and w.terrain[i] != ord("#")]
+        if goals:
+            f = self.p.field(sorted(set(goals)), key=("clone-march", len(goals)))
+            for r in free:
+                out[r.id] = f
+        return out
+    combat.Combat.plan_hunt = plan_hunt
     combat.HUNT_MAX_COST = 10 ** 6 if prof["attack"] is not None else combat.HUNT_MAX_COST
+    # real teams don't wait for a strength advantage: they came onto our half at ~127 with 4-10 Standards and killed
+    # ~6 of our workers per game. Our group code (which the replicas run on) held them back at rally points.
+    combat.ENGAGE_RATIO = prof.get("engage", RECKLESS_ENGAGE)
+    combat.URGENT_RATIO = min(combat.URGENT_RATIO, combat.ENGAGE_RATIO)
+    if hasattr(combat, "DEFEND_RATIO"):
+        combat.DEFEND_RATIO = min(combat.DEFEND_RATIO, combat.ENGAGE_RATIO)
 
     # --- spending from the profile
     def spend(self, o):

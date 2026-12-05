@@ -33,7 +33,41 @@ ATTACK_WHEN_READY = False    # tested: waiting until ready lost games once weapo
 ATTACK_LATEST = 190          # ... but attack from this turn regardless (never just turtle)
 ENEMY_ARMY_MEMORY = 40       # turns an enemy Standard sighting counts towards their army size
 EARLY_SENSOR_TURN = 0        # >0: buy SENSOR from this turn (once we have 3 Miners); 0 = as before
-MARCH_RING = (3, 6)          # march goal: this many tiles past the enemy turret's range around their vault
+# Shield army (2026-12-05, after round 3: 5.8 of our workers died per game, mostly after turn 150 while the army was
+# away; real teams mined ~45% more). The army is one compact group stationed on the enemy's approach to the field
+# where most of our Miners work; it defends our half as one group, and (SHIELD_RAID) raids only after QUIET_TURNS
+# without a threat at home and with at least as many Standards as we've seen of theirs, recalled when raiders appear.
+SHIELD_MODE = False
+SHIELD_RAID = True
+QUIET_TURNS = 25
+SHIELD_FROM = 100            # the shield only forms once the army exists (from turn 1 it kept our 2 starting
+                             # Standards off mining: 5 Miners at turn 100 instead of 6.4)
+STATION_RADIUS = 2           # army members within this of the station are in position
+# Cap mode (bots-style, 2026-12-05): a big army that fills the 40-rover cap, holds the front in front of our Miners and
+# mines there while it's quiet, attacks only when it clearly outnumbers what we've seen of theirs; once at the cap,
+# money only replaces losses and the rest is banked (score)
+CAP_MODE = False
+CAP_ARMY_PLAN = [(80, 2), (100, 8), (115, 14), (130, 18), (150, 22), (165, 25), (180, 28)]
+CAP_WORKERS = 14             # Miners + Carriers: no more economy spawns beyond this once the army plan starts
+CAP_WORKERS_FROM = 100
+CAP_UPGRADE_SHARE = 0.6      # WEAPON/ARMOR are bought alongside Standards once we have this share of the target
+CAP_ATTACK_MIN = 16          # attack only with at least this many Standards ...
+CAP_ATTACK_RATIO = 1.5       # ... and this many times the enemy Standards seen lately (and weapons matched)
+CAP_KEEP_RATIO = 1.0         # once attacking, keep going while still at least this many times theirs
+CAP_HOLD = True              # Standards with nothing to fight hold the front and mine there (no lone raids)
+CAP_FRONT_STEPS = 4          # front point: this many steps from our busiest field along the enemy's path to it
+CAP_FRONT_RADIUS = 5         # Standards mine ore within this of the front point
+FRONT_CARRIERS = 0           # Carriers kept beside the army at the front to take its ore home (0 = Standards walk it)
+FRONT_CARRIER_MIN = 3        # ... only while we have at least this many Carriers in all
+FRONT_WAIT = 6               # a full Standard at the front waits this long for a front Carrier, then walks home
+# Mining army (from the real bots games, 2026-12-05 night): Standards from early on that mine on our half near our
+# Miners whenever there's nothing to fight (a Standard mines half as fast as a Miner but fights at full strength), so the
+# army is already there when raiders come at ~125, and pays for itself; no lone search raids before the attack phase
+MINING_ARMY = False
+MINING_ARMY_PLAN = [(30, 2), (50, 4), (70, 6), (90, 8), (105, 11), (115, 14), (130, 18), (175, 21)]
+ARMY_MINE_RADIUS = 6         # Standards mine ore within this of one of our Miners (on our half)
+ARMY_GIVE_FRACTION = 0.5     # a mining Standard this full hands its ore to an adjacent Carrier
+MARCH_RING = (3, 6)         # march goal: this many tiles past the enemy turret's range around their vault
 # 4-player games (finals): a separate plan, switched on automatically when there are more than 2 players.
 # Economy + bodyguards + ring (no all-in: attacking one opponent lets the other two grow), WEAPON/ARMOR matched to the
 # strongest opponent once their Standards have come near us, and from FFA_STRIKE_FROM a strike on the LEADER only.
@@ -66,6 +100,11 @@ IDLE_TURNS = 3
 LOADED_FIGHT_RADIUS = 4      # a Standard carrying loot still fights enemies this close (two full Standards sat
                              # 46 turns in a dead end behind enemy Miners they never attacked)
 SEARCH_SKIP = 3              # an idle Standard moves on to the next search spot once this close to one
+# Cargo rescue: attacks resolve before transfers, so a rover killed this turn can't hand anything over. A loaded rover
+# that survives this turn's hits but not another turn of them hands its cargo to an adjacent teammate now (its
+# cargo would otherwise drop as coins for the enemy; Carriers hold 180-270).
+USE_CARGO_RESCUE = False   # tested: saved 30-75 ore/game but lost fights (214-20 -> 201-33 vs round-2 replicas)
+RESCUE_MIN_CARGO = 30        # only worth skipping an attack for at least this much cargo
 SLOW_LOG_MS = 100            # log a per-section timing breakdown for turns slower than this
 TIME_LIMIT_MS = 170          # stop planning and send what we have (turn limit is 250 ms)
 SPAWN_STOP_TURNS = 60        # no new rovers in the last N turns: they can't pay back their cost
@@ -122,7 +161,11 @@ class Strategy:
         self.approaching = {}        # enemy Standard id -> turn it was last seen approaching empty
         self.scout = Scout(world, pather, self.econ)
         self.deliver = {}            # rover id -> turn until which it carries brigade cargo straight home
+        self.front_carriers = set()  # cap mode: Carriers serving the army at the front
+        self.front_wait = {}         # Standard id -> turns spent full waiting for a front Carrier
         self.idle = {}               # rover id -> turns in a row it did nothing without a reason
+        self.rescuers = set()        # teammates receiving a doomed rover's cargo this turn (they stay put)
+        self.last_threat = -10 ** 6  # last turn an enemy Standard was on our half or near our workers (shield mode)
         self.offense = Offense(world, pather, self.econ, self.combat)
         self.scouts_spawned = 0
 
@@ -227,6 +270,27 @@ class Strategy:
                     self.deliver[x.id] = w.turn + DELIVER_TURNS
                     break
 
+    def rescue_cargo(self, o):
+        """A loaded rover that will die next turn (survives the hits of the enemies next to it now, but not twice)
+        gives its cargo to the adjacent teammate with the most room and the fewest enemies next to it."""
+        w, c = self.w, self.combat
+        rng = w.cfg["transfer_range"]
+        self.rescuers = set()
+        for r in w.my_rovers:
+            if r.cargo < RESCUE_MIN_CARGO or not o.free(r):
+                continue
+            dmg = sum(c.atk[e.id] for e in c.adjacent.get(r.id, []))
+            if dmg <= 0 or not (dmg < r.hp <= 2 * dmg):
+                continue                            # safe for now, or already dying this turn (too late)
+            friends = [x for x in w.my_rovers if x.id != r.id and w.manhattan(x.i, r.i) <= rng
+                       and w.cap(x) - o.expected_cargo(x) > 0]
+            friends.sort(key=lambda x: (sum(c.atk[e.id] for e in c.adjacent.get(x.id, [])) >= x.hp,
+                                        len(c.adjacent.get(x.id, [])), -(w.cap(x) - o.expected_cargo(x))))
+            for x in friends:
+                if o.transfer(r, x):
+                    self.rescuers.add(x.id)
+                    break
+
     def count_idle(self, o, hunt_plan, escorting, ringing):
         """After this turn's orders: count turns each rover did nothing without a reason."""
         w = self.w
@@ -236,6 +300,7 @@ class Strategy:
             alive.add(r.id)
             # holding at a rally point only counts while it's short: Standards waited 28-38 turns near the enemy
             reason = (not o.free(r) or r.id in self.combat.engaging or r.id in escorting or r.id in ringing
+                      or r.id in self.front_carriers or r.id in self.front_wait
                       or r.id in self.econ.waiting
                       or any(w.manhattan(r.i, e.i) <= 1 for e in w.enemies)
                       or (r.cls == "CARRIER" and any(m.cls in ("MINER", FIGHTER) and m.cargo > 0
@@ -265,7 +330,11 @@ class Strategy:
         if r.cls == FIGHTER:
             if r.cargo > 0:
                 return home_field                   # bring the loot home (cargo left at the end counts for nothing)
-            spots = [q for q in self.search_spots() if w.manhattan(q, r.i) > SEARCH_SKIP]
+            if CAP_MODE and CAP_HOLD and not self.combat.attack_mode and w.turn >= SHIELD_FROM:
+                return None                         # cap mode: no lone raids, the front branch places it
+            if MINING_ARMY and not self.combat.attack_mode:
+                return None                         # mining army: no lone raids, it mines near our Miners
+            spots =[q for q in self.search_spots() if w.manhattan(q, r.i) > SEARCH_SKIP]
             return self.p.field(spots, key=("search", tuple(sorted(spots)))) if spots else None
         if r.cls == "MINER":
             return ore_field if r.cargo < w.cap(r) else home_field
@@ -292,10 +361,130 @@ class Strategy:
     # ------------------------------------------------------------------ spending
     def army_target(self):
         want = 0
-        for t0, k in ARMY_PLAN:
+        for t0, k in (CAP_ARMY_PLAN if CAP_MODE else MINING_ARMY_PLAN if MINING_ARMY else ARMY_PLAN):
             if self.w.turn >= t0:
                 want = k
+        if CAP_MODE:
+            w = self.w
+            workers = sum(1 for r in w.my_rovers if r.cls != FIGHTER)
+            want = min(want, w.cfg["max_rovers"] - workers)
         return want
+
+    def cap_attack_ok(self):
+        """Cap mode: attack only with a clear numbers edge and matched weapons; keep going while still ahead."""
+        w = self.w
+        ours = sum(1 for r in w.my_rovers if r.cls == FIGHTER)
+        theirs = self.enemy_army_seen()
+        if any(w.levels[u] < self.enemy_level(u) for u in ("WEAPON", "ARMOR")):
+            return False
+        if self.combat.attack_mode:                 # already attacking: hysteresis
+            return ours >= CAP_ATTACK_MIN * 0.6 and ours >= CAP_KEEP_RATIO * theirs
+        return ours >= CAP_ATTACK_MIN and ours >= CAP_ATTACK_RATIO * theirs
+
+    def front(self):
+        """Cap mode: the point the army holds, a few steps from our busiest field towards the enemy (per turn)."""
+        w = self.w
+        if getattr(self, "_front_turn", None) == w.turn:
+            return self._front
+        self._front_turn, self._front = w.turn, None
+        best = None
+        for f in self.econ.fields:
+            k = len(self.econ.group.get(f.fid, {}).get("miners", [])) if hasattr(self.econ, "group") else 0
+            if k and (best is None or k > best[0]):
+                best = (k, f.anchor)
+        if best is None:
+            return None
+        ef = self.enemy_field()
+        i = best[1]
+        if ef is not None:
+            for _ in range(CAP_FRONT_STEPS):
+                steps = self.p.steps(i, ef, avoid_turrets=False)
+                if not steps:
+                    break
+                nxt = min(steps, key=lambda s: ef[s[3]])[3]
+                if ef[nxt] >= ef[i]:
+                    break
+                i = nxt
+        self._front = i
+        return i
+
+    def army_ore_field(self, avoid):
+        """Mining army: ore on our half within ARMY_MINE_RADIUS of one of our Miners (else anywhere on our half)."""
+        w = self.w
+        if getattr(self, "_aof_turn", None) == w.turn:
+            return self._aof
+        self._aof_turn, self._aof = w.turn, None
+        others = [w.idx(*v) for q, v in w.vaults.items() if q != w.me]
+        miners = [m.i for m in w.my_rovers if m.cls == "MINER"]
+        rock = ord("#")
+        ours = [i for i in range(w.N) if w.ore[i] >= MIN_ORE and w.terrain[i] != rock and i not in w.mines
+                and i not in avoid and all(w.manhattan(i, w.home_i) < w.manhattan(i, v) for v in others)]
+        near = [i for i in ours if any(w.manhattan(i, m) <= ARMY_MINE_RADIUS for m in miners)]
+        goals = near or ours
+        if goals:
+            self._aof = self.p.field(goals, key=("army-ore", len(goals), len(near) > 0))
+        return self._aof
+
+    def pick_front_carriers(self):
+        """Cap mode: keep up to FRONT_CARRIERS Carriers at the front while the army holds it (emptiest, nearest)."""
+        w = self.w
+        alive = {r.id: r for r in w.my_rovers}
+        holding = (CAP_MODE and CAP_HOLD and FRONT_CARRIERS > 0 and w.turn >= SHIELD_FROM
+                   and not self.combat.attack_mode and self.front() is not None)
+        if not holding:
+            # release, but a loaded one finishes its trip home first
+            self.front_carriers = {i for i in self.front_carriers if i in alive and alive[i].cargo > 0}
+            return set(self.front_carriers)
+        self.front_carriers = {i for i in self.front_carriers if i in alive}
+        carriers = [r for r in w.my_rovers if r.cls == "CARRIER"]
+        if len(carriers) >= FRONT_CARRIER_MIN:
+            fr = self.front()
+            free = sorted((r for r in carriers if r.id not in self.front_carriers),
+                          key=lambda r: (r.cargo > 0, w.manhattan(r.i, fr), r.id))
+            while len(self.front_carriers) < FRONT_CARRIERS and free:
+                self.front_carriers.add(free.pop(0).id)
+        return set(self.front_carriers)
+
+    def front_carrier(self, o, r, home_field):
+        """A front Carrier: beside the most loaded Standard near the front; home when (nearly) full."""
+        w = self.w
+        cap = w.cap(r)
+        endgame = w.turns_left() <= home_field[r.i] + w.end_margin
+        if r.cargo > 0 and (endgame or r.cargo >= cap * 0.85 or self.combat.attack_mode):
+            return home_field
+        fr = self.front()
+        if fr is None and r.cargo > 0:
+            return home_field
+        if endgame or fr is None:
+            return None
+        rng = w.cfg["transfer_range"]
+        army = [s for s in w.my_rovers if s.cls == FIGHTER and w.manhattan(s.i, fr) <= CAP_FRONT_RADIUS + 2]
+        loaded = sorted((s for s in army if s.cargo > 0), key=lambda s: (-s.cargo, s.id))
+        if loaded:
+            s = loaded[0]
+            if w.manhattan(r.i, s.i) <= rng:
+                return None                         # beside it: wait for the hand-over
+            goals = [n for _d, n in w.neighbors(s.i) if w.terrain[n] != ord("#") and n not in w.mines]
+            quiet = [g for g in goals if w.ore[g] == 0]
+            goals = quiet or goals
+            return self.p.field(sorted(goals), key=("front-carrier", s.id)) if goals else None
+        if w.manhattan(r.i, fr) <= 2:
+            return None
+        goals = [i for i in w.disc(fr, 2) if w.manhattan(i, fr) <= 2 and w.terrain[i] != ord("#")
+                 and i not in w.mines and w.ore[i] == 0]
+        return self.p.field(goals, key=("front-wait", fr)) if goals else None
+
+    def front_field(self, taken):
+        """Ore within CAP_FRONT_RADIUS of the front (not already someone's tile), else the front itself."""
+        w = self.w
+        fr = self.front()
+        if fr is None:
+            return None
+        cells = [i for i in w.disc(fr, CAP_FRONT_RADIUS) if w.manhattan(i, fr) <= CAP_FRONT_RADIUS
+                 and w.terrain[i] != ord("#") and i not in w.mines]
+        ore = [i for i in cells if w.ore[i] >= MIN_ORE and i not in taken]
+        goals = ore or [i for i in cells if w.manhattan(i, fr) <= 1]
+        return self.p.field(goals, key=("front", fr, len(ore) > 0)) if goals else None
 
     def spend_aggressive(self, o):
         """Aggressive mode: economy first, then the army on ARMY_PLAN, then WEAPON/ARMOR to 3, then the economy."""
@@ -315,9 +504,11 @@ class Strategy:
             if behind:
                 if not o.upgrade(behind[0]):
                     return                          # save: matching their weapons comes before more Standards
-        if n["STANDARD"] < self.army_target():
+        target = self.army_target()
+        if n["STANDARD"] < target:
             o.spawn("STANDARD")
-            return
+            if not (CAP_MODE and w.turn >= ARMY_UPGRADES_FROM and n["STANDARD"] >= CAP_UPGRADE_SHARE * target):
+                return
         if w.turn >= ARMY_UPGRADES_FROM:
             maxlv = w.cfg["max_level"]
             order = sorted(("WEAPON", "ARMOR"), key=lambda u: (w.levels[u], u != "WEAPON"))
@@ -330,6 +521,8 @@ class Strategy:
         if MINE_PLAN == "sensor" and w.levels["SENSOR"] == 0 and o.budget >= w.stats.upgrade_cost(1) + SENSOR_RESERVE:
             o.upgrade("SENSOR")
         self.mining_upgrades(o)
+        if CAP_MODE and w.turn >= CAP_WORKERS_FROM and n["MINER"] + n["CARRIER"] >= CAP_WORKERS + len(self.front_carriers):
+            return                                  # workers are full: the rest is banked (or buys Standards)
         o.spawn(self.econ.spawn_choice() if USE_RELAY else "MINER")
 
     def enemy_level(self, up):
@@ -350,6 +543,52 @@ class Strategy:
             return False
         ours = sum(1 for r in w.my_rovers if r.cls == FIGHTER)
         return ours >= self.enemy_army_seen()
+
+    def update_threat(self):
+        """Shield mode: remember the last turn an enemy Standard was on our half or within 6 of our workers."""
+        w = self.w
+        others = [w.idx(*v) for q, v in w.vaults.items() if q != w.me]
+        workers = [r.i for r in w.my_rovers if r.cls in ("MINER", "CARRIER")]
+        for e in w.enemies:
+            if e.cls != FIGHTER:
+                continue
+            if (all(w.manhattan(e.i, w.home_i) < w.manhattan(e.i, v) for v in others)
+                    or any(w.manhattan(e.i, m) <= 6 for m in workers)):
+                self.last_threat = w.turn
+                return
+
+    def shield_may_raid(self):
+        """Raid only when it's been quiet at home and our army is at least what we've seen of theirs."""
+        w = self.w
+        ours = sum(1 for r in w.my_rovers if r.cls == FIGHTER)
+        return SHIELD_RAID and w.turn - self.last_threat >= QUIET_TURNS and ours >= self.enemy_army_seen()
+
+    def station(self):
+        """Where the army waits: on the enemy's approach to the field with the most of our Miners (cached per turn)."""
+        w = self.w
+        if getattr(self, "_station_turn", None) == w.turn:
+            return self._station
+        self._station_turn, self._station = w.turn, None
+        best = None
+        for f in self.econ.fields:
+            k = len(self.econ.group.get(f.fid, {}).get("miners", [])) if hasattr(self.econ, "group") else 0
+            if k and (best is None or k > best[0]):
+                best = (k, f.anchor)
+        ef = self.enemy_field()
+        if best is not None and ef is not None:
+            self._station = self.ring.walk_out(best[1], ef)
+        elif best is not None:
+            self._station = best[1]
+        return self._station
+
+    def station_field(self):
+        w = self.w
+        st = self.station()
+        if st is None:
+            return None
+        goals = [i for i in w.disc(st, STATION_RADIUS) if w.manhattan(i, st) <= STATION_RADIUS
+                 and w.terrain[i] != ord("#") and i not in w.mines]
+        return self.p.field(goals, key=("station", st)) if goals else None
 
     def leader(self):
         """The richest opponent still alive (4-player strike target)."""
@@ -480,8 +719,13 @@ class Strategy:
     def play(self, o):
         w, p, c = self.w, self.p, self.combat
         self.marks = []
+        by_id = w.rover_by_id
+        self.front_wait = {k: v for k, v in self.front_wait.items() if k in by_id and by_id[k].cargo >= w.cap(by_id[k])}
+        if SHIELD_MODE:
+            self.update_threat()
         c.attack_mode = (AGGRESSIVE and w.turn >= ATTACK_FROM and w.turns_left() > SPAWN_STOP_TURNS // 2
-                         and self.army_ready())
+                         and self.army_ready() and (not SHIELD_MODE or self.shield_may_raid())
+                         and (not CAP_MODE or self.cap_attack_ok()))
         c.attack_owner = (self.leader() if self.ffa and w.turn >= FFA_STRIKE_FROM
                           and w.turns_left() > SPAWN_STOP_TURNS // 2 else None)
         c.begin_turn()
@@ -497,6 +741,7 @@ class Strategy:
                 d for d in c.deaths if d[0] == w.turn]
             self.econ.analyse(p.field(deposit, key="home-static", use_crowd=False),
                               self.enemy_field(), self.econ.death_log)
+            self.econ.reserved = self.pick_front_carriers()
             self.econ.update_assignments()
             self.mark('econ')
             # the ring picks its Standards first (it stops raiders before they reach anyone), then the bodyguards
@@ -512,6 +757,8 @@ class Strategy:
 
         self.spend(o)
         self.mark('spend+escorts')
+        if USE_CARGO_RESCUE:
+            self.rescue_cargo(o)                    # before attacks: a doomed rover hands its loot over first
         c.plan_attacks(o)
         self.mark('attacks')
         p.pin([r.i for r in w.my_rovers if not o.free(r)])   # attackers hold their tiles: path around them
@@ -562,6 +809,8 @@ class Strategy:
                 break
             if not o.free(r):
                 continue                            # attacking this turn
+            if r.id in o.receiving and r.id in self.rescuers:
+                continue                            # receiving a doomed teammate's cargo: stay in range
             if USE_OFFENSE and r.id == self.offense.raider:
                 res = self.offense.act_raider(r)
                 if res is not None:
@@ -606,6 +855,53 @@ class Strategy:
                 if mf is not None and mf[r.i] > 0 and mf[r.i] < (1 << 29):
                     wants.append((r, mf, {"priority": 0}))
                     continue
+            if (CAP_MODE and CAP_HOLD and AGGRESSIVE and not c.attack_mode and r.cls == FIGHTER
+                    and r.id not in escorting and r.id not in ringing and w.turn >= SHIELD_FROM):
+                endgame = r.cargo > 0 and w.turns_left() <= home_field[r.i] + w.end_margin
+                if self.front_carriers and r.cargo > 0 and not endgame:
+                    overflow = r.cargo + min(w.mine_rate(r), max(w.ore[r.i], 1)) > w.cap(r)
+                    if overflow or (w.ore[r.i] == 0 and r.cargo >= w.cap(r) // 3):
+                        given = False
+                        for cr in self.econ.adjacent_carriers(o, r):
+                            if cr.id in self.front_carriers and o.transfer(r, cr):
+                                given = True
+                                break
+                        if given:
+                            self.front_wait.pop(r.id, None)
+                            continue
+                    if r.cargo >= w.cap(r) and self.front_wait.get(r.id, 0) < FRONT_WAIT and any(
+                            w.manhattan(w.rover_by_id[i].i, r.i) <= 8 and w.cap(w.rover_by_id[i]) > w.rover_by_id[i].cargo
+                            for i in self.front_carriers if i in w.rover_by_id):
+                        self.front_wait[r.id] = self.front_wait.get(r.id, 0) + 1
+                        continue                    # a front Carrier is coming
+                if r.cargo >= w.cap(r) or endgame:
+                    self.front_wait.pop(r.id, None)
+                    wants.append((r, home_field, {"priority": 0, "handoff": True}))
+                    continue
+                fr = self.front()
+                if fr is not None:
+                    if w.manhattan(r.i, fr) <= CAP_FRONT_RADIUS and w.ore[r.i] > 0 and o.mine(r):
+                        continue                    # holding the front: mine while it's quiet
+                    ff = self.front_field(start_cells)
+                    if ff is not None and 0 < ff[r.i] < (1 << 29):
+                        wants.append((r, ff, {"priority": 0}))
+                        continue
+                    if ff is not None and ff[r.i] == 0:
+                        continue                    # at the front with nothing to mine: wait there
+            if (SHIELD_MODE and AGGRESSIVE and not c.attack_mode and r.cls == FIGHTER and r.id not in escorting
+                    and r.id not in ringing and w.turn >= SHIELD_FROM):
+                if r.cargo >= w.cap(r):
+                    wants.append((r, home_field, {"priority": 0, "handoff": True}))
+                    continue
+                st = self.station()
+                if st is not None and w.manhattan(r.i, st) <= STATION_RADIUS:
+                    if w.ore[r.i] > 0:
+                        o.mine(r)                   # in position: mine while guarding
+                    continue
+                sf = self.station_field()
+                if sf is not None and sf[r.i] < (1 << 29):
+                    wants.append((r, sf, {"priority": 0}))
+                    continue
             if r.cls == "SCOUT" and SCOUT_OPENER:
                 sf = self.scout.act(r, p.field(deposit, key="home-static", use_crowd=False), self.enemy_field())
                 if sf is not None and sf[r.i] < (1 << 29) and sf[r.i] > 0:
@@ -631,10 +927,25 @@ class Strategy:
             elif r.id in ringing:
                 field = self.ring.act(o, r, home_field)
                 why[r.id] = "ring"
+            elif r.id in self.front_carriers:
+                if r.id in o.receiving:
+                    continue
+                field = self.front_carrier(o, r, home_field)
             elif USE_RELAY and r.cls == "CARRIER":
                 if r.id in o.receiving:
                     continue                        # a Miner is handing it cargo: stay put
                 field = self.econ.carrier(o, r, home_field)
+            elif MINING_ARMY and r.cls == FIGHTER and not c.attack_mode:
+                if r.cargo >= w.cap(r) * ARMY_GIVE_FRACTION:
+                    handed = False
+                    for cr in self.econ.adjacent_carriers(o, r):
+                        if o.transfer(r, cr):
+                            handed = True
+                            break
+                    if handed:
+                        continue
+                af = self.army_ore_field(start_cells | unsafe)
+                field = self.decide(o, r, home_field, af if af is not None else ore_field)
             else:
                 field = self.decide(o, r, home_field, ore_field)
             if r.i == w.home_i and (field is None or not o.free(r)):

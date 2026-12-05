@@ -162,6 +162,87 @@ With A: vs all nine round-2 replicas **209–25 (89%)** (was 191–43); vs the r
 | Empty workers idle 10+ turns | 113 rover-turns/game | 21 |
 | Loaded rovers stuck 10+ turns | 6 rover-turns/game | 4 |
 
+### Round 3 prelims (seeds 6383056xx)
+
+**Our record 8–24.** Correction: 30 of the 32 games were played by the **weapon-matching version** (our WEAPON level follows theirs within a few turns), i.e. essentially the current bot (the submitted zip is the 16:31 build with idle jobs). Replays in `Aatakavala/round3/` (two files, aegis and Theta_Sigma on seed 638305688, hold the identical game). 5 new maps rebuilt identically (28 in total).
+
+- **Our economy was thin:** 7.4k mined per game vs their 10.7k; 4–7 Miners all game vs their 10–18.
+- **Opponents adapted to aggression:** Random_Bot, sayash, FuckallMoney and Spiders now fight mostly on their own half, so our march trades evenly (35 kills, 30 losses per game).
+- **"bots"** (new, 4–0 vs us, wiped us twice): Standard at turn 1, small economy, 28 Standards with WEAPON/ARMOR 3 by ~160, attacks our half from ~111.
+- **Ganga_Canal_Trading** (new) never attacked (37 Carriers) and still won 5,408–4,810.
+
+Replicas: `bots`, `randombot_r3`, `sayash`, `fuckall`, `spiders_r3`, `ganga` (turn-100 unit mixes match the real teams). Run with `bash tools/clone_suite_r3.sh <label> <botdir>`.
+
+| vs round-3 replicas (5 maps × 2 seats) | Current bot | Bigger economy (8 Miners, army to 18) | No march (defend only) |
+|---|---|---|---|
+| bots | 3–7 | 2–8 | 3–7 |
+| randombot_r3 | 9–1 | 9–1 | 6–4 |
+| sayash | 8–2 | 8–2 | 8–2 |
+| fuckall | 10–0 | 8–2 | 8–2 |
+| spiders_r3 | 6–4 | 4–6 | 5–5 |
+| ganga | 10–0 | 9–1 | 8–2 |
+| **Total** | **46–14** | 40–20 | 38–22 |
+
+- **Why our score didn't rise in round 3 — the replicas are too weak.** The current bot beats the round-3 replicas 46–14 but lost 8–24 to the real teams:
+
+| Per game | Real round 3 | Replicas (after giving them real attack turns and a march) |
+|---|---|---|
+| Their first Standard on our half | turn **127** | turn 178 (first version: 234) |
+| Our Miners/Carriers killed | **5.8** | 1.6 |
+| Ore mined, us vs them | **7.4k vs 10.7k** | 10.4k vs 8.1k |
+| Our Standards vs theirs at turn 100 | **2 vs 4.3** | 2 vs 3.7 |
+| Our Miners at turn 150 | 5.2 | 6.3 |
+
+  Real teams raid our workers early (every round-3 team came onto our half; median turns 82–150, some as early as 39–68), mine ~25% more than their replicas, and fight better. We have only 2 Standards at turn 100 because weapon matching saves money for upgrades before buying Standards.
+  **Consequence:** decisions tested only against replicas may be biased towards aggression (e.g. bodyguards/ring off, "defend only" worse), because the replicas barely raided our economy. Neither "more economy, smaller army" nor "defend only" helped against the replicas — but those tests have the same bias.
+- **Remaining weakness: "bots"-style early heavy armies.** vs the bots replica it's an even war (44 kills vs 45 losses per game, WEAPON 1 at 128 vs their 126), decided by economy: they mine 10.3k vs our 8.7k, we win 3 of 10.
+
+### After round 3: tests and replica fixes (2026-12-05 evening)
+
+| Tested | vs round-2 replicas | vs round-3 replicas | Kept? |
+|---|---|---|---|
+| Current (weapon matching + idle jobs) | 214–20 | 45–15 | ✅ (this is the submitted 16:31 zip) |
+| + cargo rescue (a doomed loaded rover hands its cargo to a neighbour a turn early, since attacks resolve before transfers) | 201–33 | 44–16 | ❌ saves only 30–75 ore/game; Standards skipping their attack lose more fights (`USE_CARGO_RESCUE = False`) |
+| + bodyguards back on in 1v1 | n/a | 32–28 | ❌ our workers got killed more (3.5 vs 2.2/game): guards split the army |
+| Shield army only (compact army parked between the enemy and our main field, never attacks) | not split | not split | ❌ 64–152 overall (216 games) |
+| Shield army + raids when quiet for 25 turns (shield from turn 100) | 6 toughest: 108–48 | 42–18 | ❌ 150–66 overall vs current 175–41 on the same 216 games; mined 10.0k vs 10.1k, our workers killed 2.6 vs 2.2/game |
+
+| Cap mode, holding the front (bots-style: army up to 28 within the 40-rover cap, workers capped at 14, attack only at 1.5x their seen army, idle Standards hold and mine in front of our busiest field) | 6 toughest: 117–39 | 45–15 | ❌ 162–54 overall vs 175–41 |
+| Cap mode, no front (idle Standards still raid) | 124–32 | 37–23 | ❌ 161–55 |
+| Cap mode + 2 front Carriers (take the army's ore home) | 109–47 | 38–22 | ❌ 147–69: the two Carriers are missed by the Miners' relay (mined 9.2k vs 9.6k) |
+| Cap mode + cargo rescue | 117–39 | 40–20 | ❌ 157–59 |
+
+| Mining army (Standards from turn 30: 8 by 90, 14 by 115; they mine on our half near our Miners when there's nothing to fight, hand ore to adjacent Carriers, no lone raids) | 104–52 | 33–27 | ❌ 137–79; mined ~2k less per game: early Standards replace Miners and Carriers, and their own mining (half a Miner's rate, no Carriers) doesn't make it up. vs bots2: 2–8 (current 4–6) |
+| Shorter Carrier wait (a full Miner waits 2 turns instead of 6, then walks home) | 132–24 | 39–21 | ➖ 171–45 vs 175–41: about even (round 2 slightly better, round 3 worse, bots 1–9); left off. vs bots2: 4–6 (same as current) |
+
+**bots2 replica** (`tools/bots/clone_bots2`): bots with only half its Standards raiding (the rest stay home, as the real bots did). Current bot vs it: 4–6 (vs 5–5 against the old bots replica); still easier than the real bots (its Standards mine ~1.4k per game vs 2–6k for the real ones).
+
+**Cap mode (`CAP_MODE = False`, `FRONT_CARRIERS = 0`):** copying bots' "fill the rover cap, then bank" didn't help: the current bot already has 32–34 rovers by turn 200 and banks from there; cap mode only adds ~3 Standards, paid for with fewer workers, so it mines 500–700 less per game. In the real games bots mined 12–15k to our 2–7k; against the replicas we mine ~10k ourselves, so what really separates us from bots in real games (our economy collapsing under their pressure) is something the replicas don't reproduce.
+
+**Shield army (`SHIELD_MODE = False`):** a tight army guarding our main field did not protect the workers better (2.6 killed/game vs 2.2) and did not raise mining; it gave up the kills and bounties that the attacking army earns. A first version kept the starting Standards off mining from turn 1 (64–152 / 70–145); starting at turn 100 fixed that but it is still behind.
+
+**Replica fixes:** in the attack phase every replica Standard raids (loaded or not, previously most stayed out) and goes for our workers (last seen, else ore around our vault); replicas engage at half our strength (our group code made them wait at rally points). They now cross into our half from their real turns (e.g. FuckallMoney's by ~105).
+
+**Still unsolved: the replicas are much weaker than the real teams** (we beat them 45–15; the real teams beat us 8–24). In the real games most of our worker losses come **after turn 150** (0.7 before, 5.8 in total), while our army is away attacking, and the real teams mine ~45% more than we do. Copying purchase/upgrade/attack schedules doesn't capture their fight and economy quality. Real-replay analysis (like the turn-178 duel against bots: a loaded Standard stayed out of a 1-on-1, fixed in the 16:31 build) has been the more reliable way to find real flaws.
+
+### Real games vs bots, turn by turn (2026-12-05 night)
+
+Four real round-3 games (we lost all four: 472–7046, 0–1548 wiped out, 0–6421 wiped out, 107–7722).
+
+| Per game | Us | bots |
+|---|---|---|
+| Workers (Miners + Carriers) lost | 17, 11, 15, 19 | 2, 0, 1, 0 |
+| Ore mined by Miners | 6.1k, 1.6k, 4.6k, 6.0k | 8.4k, 3.4k, 6.8k, 9.0k |
+| Ore mined by Standards | 0.7k, 0.4k, 0.6k, 0.7k | 4.9k, 2.2k, 5.9k, 6.1k |
+| Standards at turn 100 / 125 | 2 / 3–9 | 5–11 / 9–15 |
+| Miner turns spent full, waiting for a Carrier | 7–19% | 4–5% |
+| Standard turns (100–250) on the other side's half | 0% | 22–41% |
+
+- **Until turn 150 our Miners out-mine theirs** (e.g. 4.4k vs 3.4k). The economy breaks after that: our workers die (most deaths turn 130–270) and Miner output falls to a few hundred per 50 turns, while theirs stays at 1.3–2k.
+- **bots uses Standards as mining fighters.** A Standard mines half as fast as a Miner (10 vs 20 per turn) but costs 100 vs 115 and fights at full strength. bots has 5–11 of them by turn 100, mining ~1k per 50 turns, so it has a full army by turn 125 at little cost to its economy. Our Standards mine almost nothing (0% of their turns after 100).
+- **We never got to attack.** Our "attack from 140" army spent all its turns on our own half: bots came over with about twice our Standards from turn ~125, and our army died there in pieces (34, 5, 15, 27 Standards lost). At our workers' deaths there were 3–14 bots Standards within 4 tiles and 0–3 of ours within 5.
+- **Their workers were never touched** (0–2 lost per game), so their economy just kept going.
+
 ## Decisions and strategy (and why)
 
 Each entry: the decision, the reason, and the evidence behind it. Newest decisions are at the bottom of each group.
@@ -413,6 +494,13 @@ python tools/package.py                   # -> dist/mybot.zip, checked against t
 ```
 
 ## Change log
+- **2026-12-05 (round 3, later):**
+  - Real bots games analysed (STATUS: 'Real games vs bots'). Mining army and shorter Carrier wait built and tested: worse / even, both off (`MINING_ARMY = False`, `MINER_MAX_WAIT = 6`). New bots2 replica.
+  - Cap mode (bots-style big army + bank), front Carriers and rescue retest built and tested: all worse (147–162 wins of 216 vs 175), switched off.
+  - Shield army (hybrid of ring/bodyguard and army) built and tested: worse in every variant (best 150–66 vs 175–41), switched off. Aggressive version stays.
+  - Cargo rescue built and tested (worse, off). Bodyguards in 1v1 retested against raiding replicas (worse). Replicas now raid and engage recklessly but are still far weaker than the real teams.
+- **2026-12-05 (round 3):**
+  - Round 3 analysed (8–24, by the weapon-matching version); six replicas; current bot vs them 46–14 — replicas found to be too weak (raid late and little, mine less); clone march and real attack turns added, still not realistic enough. Tested and rejected: bigger economy/smaller army (40–20), no march (38–22). Open: the "bots" matchup (3–7, an even war decided by economy).
 - **2026-12-05 (round 2):**
   - Idle jobs + loaded Standards fight nearby enemies: 209–25 → 214–20 vs the round-2 replicas; idle worker time 113 → 21 rover-turns per game.
   - Weapon matching in aggressive mode: vs round-2 replicas 191–43 → 209–25. "Attack when ready" and early SENSOR tested and left off.
