@@ -152,6 +152,16 @@ No eliminations, crashes or timeouts. Closest matchups: Code_X1, victor, Spiders
 
 With A: vs all nine round-2 replicas **209–25 (89%)** (was 191–43); vs the round-1 clones on all 23 maps 210–20 (91%). `dist/mybot.zip` rebuilt.
 
+**Movement check and idle jobs.** Jams measured over 234 games: loaded rovers stuck 10+ turns 0.31 per game (6 rover-turns of ~9,000), none near the vault; but empty workers idle 113 rover-turns per game, Standards waiting 28–38 turns at rally points, and two full Standards trapped 46 turns in a dead end behind enemy Miners they never attacked (loaded Standards didn't fight). Added:
+- **Idle jobs** (`USE_IDLE_JOBS`): a rover that did nothing for 3 turns without a reason (next to an enemy, engaging, Carrier beside a loaded Miner, Miner waiting for its Carrier, guarding) gets a job: Standards take loot home or search the enemy's likely mining spots; Miners go to the nearest ore; Carriers take cargo home or go to the most loaded Miner. Waiting at a rally point only counts briefly.
+- **Loaded Standards fight** enemies within 4 tiles.
+
+| vs nine round-2 replicas (234 games) | Before | With idle jobs |
+|---|---|---|
+| Record | 209–25 | **214–20** |
+| Empty workers idle 10+ turns | 113 rover-turns/game | 21 |
+| Loaded rovers stuck 10+ turns | 6 rover-turns/game | 4 |
+
 ## Decisions and strategy (and why)
 
 Each entry: the decision, the reason, and the evidence behind it. Newest decisions are at the bottom of each group.
@@ -404,6 +414,7 @@ python tools/package.py                   # -> dist/mybot.zip, checked against t
 
 ## Change log
 - **2026-12-05 (round 2):**
+  - Idle jobs + loaded Standards fight nearby enemies: 209–25 → 214–20 vs the round-2 replicas; idle worker time 113 → 21 rover-turns per game.
   - Weapon matching in aggressive mode: vs round-2 replicas 191–43 → 209–25. "Attack when ready" and early SENSOR tested and left off.
   - Round 2 replays (7–24 with the defensive bot) analysed; nine replicas built; 13 new maps added. Final aggressive bot vs the replicas: 191–43.
 - **2026-12-05:**

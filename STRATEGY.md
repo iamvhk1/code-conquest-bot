@@ -13,7 +13,7 @@ The bot plays in three phases.
 | Army | from 80 | Builds up to 2 → 8 → 14 → 18 → 21 Standards. **Matches the opponent's WEAPON and ARMOR as soon as they buy** (once we have 4 Miners), before more Standards. From turn 115, also buys WEAPON and ARMOR alternately up to level 3. |
 | Attack | from 140 | Attacks anywhere on the map, enemy Miners and Carriers first. Uses group fighting with focus fire. With no enemy in sight, it marches on their base area. |
 
-**Evidence:** against the nine round-2 opponent replicas (13 maps × 2 seats) **209–25 (89%)**; against the five
+**Evidence:** against the nine round-2 opponent replicas (13 maps × 2 seats) **214–20 (91%)**; against the five
 round-1 clones on all 23 tournament maps 210–20 (91%), where the earlier defensive bot went 41–59. Also 20–0 against
 the Python starter, 15–5 against our raider, and 39–1 against the farming bots. Weapon matching took the round-2 record
 from 191–43 to 209–25; attacking only "when ready" and an early SENSOR were tested and left off (both did worse).
@@ -50,6 +50,9 @@ Each of these is still in the code and can be turned back on with one setting.
 ## Always on
 
 - **Mines:** buys SENSOR level 1, and every mine found is mirrored to its symmetric spot.
+- **No idle rovers:** a rover that does nothing for 3 turns without a reason gets a job (Standards bring loot home or
+  search the enemy's mining spots, Miners go to ore, Carriers deliver or go to the most loaded Miner). Standards
+  carrying loot still fight enemies within 4 tiles. vs the round-2 replicas: 209–25 → 214–20.
 - **Movement:** all rovers' moves are planned together. Blocked loaded rovers swap cargo in corridors, and a bucket brigade passes cargo through jams. Rovers next to the vault hand cargo in.
 - **End of game:** rovers leave for home with a margin that grows with the crowd, and keep the deposit tiles clear.
 - **Fighting:** the bot attacks the enemy it can kill fastest with everyone in reach (focus fire), and each enemy cluster is fought by one group. Standards defend workers under attack. Miners step in beside their bodyguard. Carriers never fight.

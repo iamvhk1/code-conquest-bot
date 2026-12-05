@@ -59,6 +59,13 @@ RAID_NEAR_MINERS = 0         # "within 8 of our Miners": it fired only 1-2 turns
 
 BRIGADE_BLOCKED = 1          # a loaded rover blocked this many turns in a row passes its cargo forward
 DELIVER_TURNS = 20           # a rover that received brigade cargo heads home with it for up to this many turns
+# Idle rovers get a job: a rover that did nothing for IDLE_TURNS turns without a reason (next to an enemy, a Carrier
+# beside a loaded Miner, a Miner waiting for its Carrier, holding with its group, guarding) is put to work.
+USE_IDLE_JOBS = True
+IDLE_TURNS = 3
+LOADED_FIGHT_RADIUS = 4      # a Standard carrying loot still fights enemies this close (two full Standards sat
+                             # 46 turns in a dead end behind enemy Miners they never attacked)
+SEARCH_SKIP = 3              # an idle Standard moves on to the next search spot once this close to one
 SLOW_LOG_MS = 100            # log a per-section timing breakdown for turns slower than this
 TIME_LIMIT_MS = 170          # stop planning and send what we have (turn limit is 250 ms)
 SPAWN_STOP_TURNS = 60        # no new rovers in the last N turns: they can't pay back their cost
@@ -115,6 +122,7 @@ class Strategy:
         self.approaching = {}        # enemy Standard id -> turn it was last seen approaching empty
         self.scout = Scout(world, pather, self.econ)
         self.deliver = {}            # rover id -> turn until which it carries brigade cargo straight home
+        self.idle = {}               # rover id -> turns in a row it did nothing without a reason
         self.offense = Offense(world, pather, self.econ, self.combat)
         self.scouts_spawned = 0
 
@@ -218,6 +226,59 @@ class Strategy:
                 if o.transfer(r, x):
                     self.deliver[x.id] = w.turn + DELIVER_TURNS
                     break
+
+    def count_idle(self, o, hunt_plan, escorting, ringing):
+        """After this turn's orders: count turns each rover did nothing without a reason."""
+        w = self.w
+        rng = w.cfg["transfer_range"]
+        alive = set()
+        for r in w.my_rovers:
+            alive.add(r.id)
+            # holding at a rally point only counts while it's short: Standards waited 28-38 turns near the enemy
+            reason = (not o.free(r) or r.id in self.combat.engaging or r.id in escorting or r.id in ringing
+                      or r.id in self.econ.waiting
+                      or any(w.manhattan(r.i, e.i) <= 1 for e in w.enemies)
+                      or (r.cls == "CARRIER" and any(m.cls in ("MINER", FIGHTER) and m.cargo > 0
+                                                     and w.manhattan(m.i, r.i) <= rng for m in w.my_rovers)))
+            self.idle[r.id] = 0 if reason else self.idle.get(r.id, 0) + 1
+        self.idle = {k: v for k, v in self.idle.items() if k in alive}
+
+    def search_spots(self):
+        """Where enemy Miners likely are: enemy workers seen in the last 30 turns, else the mirror images of our best
+        fields on an enemy's side (maps are symmetric), outside their turret's range."""
+        w = self.w
+        tr = w.cfg["turret_range"] + 1
+        vaults = [w.idx(*v) for q, v in w.vaults.items() if q != w.me]
+        spots = [r.i for t, r in w.enemy_seen.values() if r.cls in ("MINER", "CARRIER") and w.turn - t <= 30
+                 and all(w.manhattan(r.i, v) > tr for v in vaults)]
+        if not spots:
+            for f in self.econ.fields[:6]:
+                for m in w.mirrors(f.anchor):
+                    if (w.terrain[m] != ord("#") and all(w.manhattan(m, v) > tr for v in vaults)
+                            and any(w.manhattan(m, v) < w.manhattan(m, w.home_i) for v in vaults)):
+                        spots.append(m)
+        return spots
+
+    def idle_job(self, r, home_field, ore_field):
+        """A useful job for a rover that has been idle without a reason (None: nothing better to do)."""
+        w = self.w
+        if r.cls == FIGHTER:
+            if r.cargo > 0:
+                return home_field                   # bring the loot home (cargo left at the end counts for nothing)
+            spots = [q for q in self.search_spots() if w.manhattan(q, r.i) > SEARCH_SKIP]
+            return self.p.field(spots, key=("search", tuple(sorted(spots)))) if spots else None
+        if r.cls == "MINER":
+            return ore_field if r.cargo < w.cap(r) else home_field
+        if r.cls == "CARRIER":
+            if r.cargo > 0:
+                return home_field
+            loaded = [m for m in w.my_rovers if m.cls == "MINER" and m.cargo > 0]
+            if not loaded:
+                return None
+            m = max(loaded, key=lambda m: (m.cargo, -m.id))
+            goals = [n for _d, n in w.neighbors(m.i) if w.terrain[n] != ord("#") and n not in w.mines]
+            return self.p.field(goals, key=("idle-carrier", m.id)) if goals else None
+        return None
 
     def deposit_cells(self):
         w = self.w
@@ -477,7 +538,8 @@ class Strategy:
             orphans = self.escorts.orphans if USE_ESCORTS else {}
             striking = self.offense.members() if USE_OFFENSE else set()
             hunters = [r for r in w.my_rovers if r.cls == FIGHTER and o.free(r) and r.id not in striking
-                       and (r.id in escorting or r.id in ringing or r.id in orphans or r.cargo < w.cap(r) // 2)]
+                       and (r.id in escorting or r.id in ringing or r.id in orphans or r.cargo < w.cap(r) // 2
+                            or any(w.manhattan(r.i, e.i) <= LOADED_FIGHT_RADIUS for e in w.enemies))]
             leash = dict(self.escorts.leash()) if escorting else {}
             leash.update(self.ring.leash() if ringing else {})
             leash.update({g: (cell, 8) for g, (_t, cell) in orphans.items()})   # hunt around where its Miner died
@@ -509,6 +571,11 @@ class Strategy:
                 flee = flee or c.flee_field()
                 wants.append((r, flee, {"priority": 2}))
                 continue
+            if USE_IDLE_JOBS and self.idle.get(r.id, 0) >= IDLE_TURNS:
+                jf = self.idle_job(r, home_field, ore_field) if r.id not in self.combat.engaging else None
+                if jf is not None and jf[r.i] > 0 and jf[r.i] < (1 << 29):
+                    wants.append((r, jf, {"priority": 0, "handoff": jf is home_field and r.cargo > 0}))
+                    continue
             if r.id in self.deliver:
                 if r.cargo > 0 and w.turn <= self.deliver[r.id]:
                     wants.append((r, home_field, {"priority": 1, "handoff": True}))
@@ -587,6 +654,8 @@ class Strategy:
         if USE_RELAY:
             self.econ.observe(o, set(self.escorts.assign) if USE_ESCORTS else ())
         c.free_attacks(o)
+        if USE_IDLE_JOBS:
+            self.count_idle(o, hunt_plan, escorting, ringing)
         self.mark("end")
         if self.marks[-1][1] > SLOW_LOG_MS:
             prev, parts = 0.0, []
