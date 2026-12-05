@@ -1,6 +1,6 @@
 # Aatakavala bot: final strategy
 
-How the bot plays as of 2026-12-05, and the test results behind each decision. The full history, every decision with
+How the bot plays as of 2026-12-05 (updated after the round-2 replays), and the test results behind each decision. The full history, every decision with
 its reasons and evidence, and the change log are in [STATUS.md](STATUS.md).
 
 ## 1v1 (prelims): aggressive mode
@@ -10,11 +10,13 @@ The bot plays in three phases.
 | Phase | Turns | What the bot does |
 |---|---|---|
 | Economy | 0 to ~90 | Relay economy: Miners hand ore to Carriers. Carriers are sized on how much ore Miners really dig. Miners hand over full loads, and each Miner has its own Carrier. |
-| Army | from 80 | Builds up to 2 → 8 → 14 → 18 → 21 Standards. From turn 115, buys WEAPON and ARMOR alternately up to level 3. |
+| Army | from 80 | Builds up to 2 → 8 → 14 → 18 → 21 Standards. **Matches the opponent's WEAPON and ARMOR as soon as they buy** (once we have 4 Miners), before more Standards. From turn 115, also buys WEAPON and ARMOR alternately up to level 3. |
 | Attack | from 140 | Attacks anywhere on the map, enemy Miners and Carriers first. Uses group fighting with focus fire. With no enemy in sight, it marches on their base area. |
 
-**Evidence:** 87–13 against the five opponent clones on the tournament maps, where the earlier defensive bot went
-41–59. Also 20–0 against the Python starter, 15–5 against our raider, and 39–1 against the farming bots.
+**Evidence:** against the nine round-2 opponent replicas (13 maps × 2 seats) **209–25 (89%)**; against the five
+round-1 clones on all 23 tournament maps 210–20 (91%), where the earlier defensive bot went 41–59. Also 20–0 against
+the Python starter, 15–5 against our raider, and 39–1 against the farming bots. Weapon matching took the round-2 record
+from 191–43 to 209–25; attacking only "when ready" and an early SENSOR were tested and left off (both did worse).
 
 ## 4-player (finals): the 4-player plan
 

@@ -59,9 +59,67 @@ PROFILES = {
                              ("DRILL", 2, 100), ("CARGO", 2, 110), ("WEAPON", 2, 130), ("ARMOR", 2, 135),
                              ("DRILL", 3, 150), ("CARGO", 3, 160)],
                    army=[(80, 4), (150, 6)], attack=None),
+    # ---- Round 2 (prelim replays with seeds 4811990xx; our bot then was the defensive Dec 5 version, 7-24) ----
+    # 2-1 vs us. Relay economy with huge Carrier chains (70-96k ore passed per game), DRILL/CARGO 3 by ~180, then
+    # WEAPON/ARMOR 2; attacks on our half from ~189.
+    "zenith": dict(relay=True, econ="relay", max_miners=14, scout=False,
+                   upgrades=[("DRILL", 1, 94), ("CARGO", 1, 97), ("DRILL", 2, 122), ("CARGO", 2, 153),
+                             ("ARMOR", 1, 175), ("WEAPON", 1, 176), ("DRILL", 3, 177), ("CARGO", 3, 180),
+                             ("ARMOR", 2, 192), ("WEAPON", 2, 193)],
+                   army=[(106, 2), (120, 4), (145, 6), (200, 9)], attack=189),
+    # 3-0 vs us. Balanced from turn 1 (Standard, Miner, Carrier in turn), ARMOR first, everything 3 by ~200,
+    # attacks from ~167 on both halves.
+    "codex1": dict(relay=True, econ="relay", max_miners=15, scout=False,
+                   upgrades=[("ARMOR", 1, 77), ("DRILL", 1, 80), ("WEAPON", 1, 91), ("DRILL", 2, 106),
+                             ("CARGO", 1, 107), ("ARMOR", 2, 130), ("DRILL", 3, 136), ("WEAPON", 2, 139),
+                             ("CARGO", 2, 149), ("ARMOR", 3, 152), ("WEAPON", 3, 194), ("CARGO", 3, 199)],
+                   army=[(1, 3), (40, 4), (58, 5), (80, 6), (94, 7), (118, 9), (129, 10), (139, 11), (145, 12)],
+                   attack=167),
+    # 2-0 vs us. SENSOR at 21, WEAPON/ARMOR 2 by ~77, ~16 Miners / 8 Carriers / 9-12 Standards, attacks from ~108.
+    "randombot": dict(relay=True, econ="relay", max_miners=16, scout=False,
+                      upgrades=[("SENSOR", 1, 21), ("CARGO", 1, 44), ("DRILL", 1, 54), ("WEAPON", 1, 62),
+                                ("WEAPON", 2, 66), ("ARMOR", 1, 69), ("ARMOR", 2, 77), ("CARGO", 2, 78),
+                                ("DRILL", 2, 86), ("CARGO", 3, 139)],
+                      army=[(49, 3), (61, 4), (70, 5), (87, 6), (93, 8), (103, 9), (109, 10), (150, 12)],
+                      attack=108),
+    # 3-1 vs us. Scout first, slow economy, Standard-heavy later (13+), fights mostly on its own half.
+    "aegis": dict(relay=True, econ="relay", max_miners=17, scout=True,
+                  upgrades=[("DRILL", 1, 57), ("SENSOR", 1, 86), ("CARGO", 1, 116), ("WEAPON", 1, 131),
+                            ("DRILL", 2, 177), ("CARGO", 2, 179), ("WEAPON", 2, 183), ("ARMOR", 1, 214)],
+                  army=[(81, 3), (110, 4), (135, 6), (148, 9), (170, 13)], attack=None),
+    # 3-0 vs us (round 2). Now WEAPON/ARMOR first (from ~90, level 3 by ~200), Standards from ~89, attacks on our
+    # half from ~117; raided our vault (up to 331 ore).
+    "victor_r2": dict(relay=True, econ="relay", max_miners=16, scout=False, vault_raid=True,
+                      upgrades=[("WEAPON", 1, 90), ("ARMOR", 1, 100), ("DRILL", 1, 126), ("CARGO", 1, 136),
+                                ("WEAPON", 2, 155), ("ARMOR", 2, 160), ("DRILL", 2, 163), ("CARGO", 2, 165),
+                                ("WEAPON", 3, 184), ("ARMOR", 3, 202)],
+                      army=[(89, 3), (103, 6), (115, 8), (140, 9)], attack=117),
+    # 3-1 vs us (round 2), wiped us once. WEAPON first (3 by ~156), ~13-14 Standards from ~100, attacks from ~87.
+    "devdynasty_r2": dict(relay=True, econ="relay", max_miners=17, scout=False,
+                          upgrades=[("DRILL", 1, 47), ("WEAPON", 1, 75), ("WEAPON", 2, 90), ("WEAPON", 3, 156),
+                                    ("DRILL", 2, 162), ("CARGO", 1, 178), ("CARGO", 2, 196), ("ARMOR", 1, 198)],
+                          army=[(56, 2), (74, 3), (97, 8), (111, 13), (150, 14)], attack=87),
+    # 5-2 vs us (round 2). ~24 Miners, 3 Carriers, a Scout, 7-12 Standards; mostly fights on its own half.
+    "algoriots_r2": dict(relay=True, econ="miners", max_miners=24, max_carriers=3, scout=True,
+                         upgrades=[("DRILL", 1, 40), ("CARGO", 1, 46), ("WEAPON", 1, 61), ("DRILL", 2, 93),
+                                   ("ARMOR", 1, 101), ("WEAPON", 2, 121), ("ARMOR", 2, 138), ("CARGO", 2, 143)],
+                         army=[(60, 3), (84, 4), (108, 5), (130, 7), (159, 10), (168, 12)], attack=200),
+    # 1-2 vs us (round 2). Walking Miners, ~13 Standards from ~93, WEAPON/ARMOR 1-3; fights mostly on its own half.
+    "spiders_r2": dict(relay=False, econ="miners", max_miners=13, scout=False,
+                       upgrades=[("DRILL", 1, 38), ("CARGO", 1, 50), ("WEAPON", 1, 115), ("ARMOR", 1, 116),
+                                 ("WEAPON", 2, 134)],
+                       army=[(93, 2), (101, 5), (110, 8), (120, 11), (141, 13)], attack=176),
+    # 1-0 vs us (round 2). Scout, slow relay economy, DRILL/SENSOR early, Standards and WEAPON/ARMOR 3 late (~200).
+    "mystery": dict(relay=True, econ="relay", max_miners=12, scout=True,
+                    upgrades=[("DRILL", 1, 36), ("SENSOR", 1, 53), ("CARGO", 1, 106), ("DRILL", 2, 121),
+                              ("ARMOR", 1, 129), ("CARGO", 2, 157), ("WEAPON", 1, 205), ("ARMOR", 2, 208),
+                              ("DRILL", 3, 210), ("WEAPON", 2, 219), ("WEAPON", 3, 235), ("ARMOR", 3, 244)],
+                    army=[(200, 5), (214, 9)], attack=200),
 }
 
 UPGRADE_RESERVE = 20
+SAVE_MIN_MINERS = 6       # ... but only once it has this many Miners (the real teams could afford it)
+SAVE_AFTER = 15           # an upgrade this many turns overdue makes the clone save up for it
 
 
 def run(name):
@@ -79,6 +137,14 @@ def run(name):
     strategy.ADAPTIVE_DEFENCE = False
     strategy.EARLY_WARNING = False
     strategy.USE_RELAY = prof["relay"]
+    # aggressive mode exists in newer bases; clones use their own spending and attack timing
+    strategy.AGGRESSIVE = False
+    strategy.FFA_MODE = False
+    if prof.get("vault_raid"):          # a Carrier sits on the enemy vault in the last turns (offense.py)
+        import offense
+        strategy.USE_OFFENSE = True
+        offense.VAULT_RAID = True
+        offense.STRIKE_MIN_MINERS = 10 ** 6
 
     # --- attack phase: every enemy counts as a target, anywhere; with none in sight, go near the enemy vault
     _orig_zone = combat.Combat._in_zone
@@ -123,16 +189,19 @@ def run(name):
         if n["MINER"] < 1:                                   # never stay without income
             o.spawn("MINER")
             return
-        # upgrades in the profile's order
-        for up, lv, t0 in prof["upgrades"]:
+        # upgrades in the profile's order, once the economy for this stage of the game exists (2 Miners + 1 per 20
+        # turns, up to 6): Random_Bot's clone otherwise spent every early coin on its long upgrade list
+        econ_ok = n["MINER"] >= min(SAVE_MIN_MINERS, 2 + w.turn // 20)
+        for up, lv, t0 in (prof["upgrades"] if econ_ok else []):
             if w.levels[up] >= lv:
                 continue
             if w.turn >= t0:
                 cost = w.stats.upgrade_cost(lv)
                 if o.budget >= cost + UPGRADE_RESERVE:
                     o.upgrade(up)
-                elif o.budget < cost:
-                    return                                   # save up for it (they bought upgrades on schedule)
+                elif o.budget < cost and w.turn >= t0 + SAVE_AFTER and n["MINER"] >= SAVE_MIN_MINERS:
+                    return                                   # overdue: save up for it (otherwise keep growing;
+                                                             # always saving starved Random_Bot's clone of Miners)
             break
         if prof["scout"] and not self._scouted and w.turn >= 30:
             if o.spawn("SCOUT"):
@@ -142,9 +211,13 @@ def run(name):
         for t0, k in prof["army"]:
             if w.turn >= t0:
                 want_std = k
-        if n["STANDARD"] < want_std:
-            o.spawn("STANDARD")
+        # army short: a Standard every other purchase, economy in between (the real teams interleave; buying the
+        # whole army first starved Random_Bot's clone: 2 Miners at turn 100 vs 11 in the replays)
+        if n["STANDARD"] < want_std and not getattr(self, "_last_std", False):
+            if o.spawn("STANDARD"):
+                self._last_std = True
             return
+        self._last_std = False
         if prof["econ"] == "relay" and prof["relay"]:
             choice = self.econ.spawn_choice()
             if choice == "MINER" and n["MINER"] >= prof["max_miners"]:

@@ -25,7 +25,8 @@ def main():
         if key in maps:
             continue
         sets = ["%s=%s" % (k, v) for k, v in sorted(d["config"].items()) if k not in SKIP]
-        maps[key] = {"id": "p%02d" % key, "seed": key, "width": d["width"], "height": d["height"], "set": sets,
+        mid = "p%02d" % key if key < 100 else "r%03d" % (key % 1000)    # round 2 seeds look like 481199056
+        maps[key] = {"id": mid, "seed": key, "width": d["width"], "height": d["height"], "set": sets,
                      "check": {k: d[k] for k in ("rock", "oil", "hazards", "portals", "vaults", "ore")},
                      "source": os.path.basename(f)}
     ok = 0
@@ -42,9 +43,14 @@ def main():
         diff = [k for k, v in m["check"].items() if r.get(k) != v]
         print("%s seed %d %dx%d: %s" % (m["id"], m["seed"], m["width"], m["height"], "identical" if not diff else "DIFFERS in " + ", ".join(diff)))
         ok += not diff
-    out = [{k: v for k, v in m.items() if k != "check"} for _k, m in sorted(maps.items())]
+    # merge with maps already in the file (earlier rounds' replays may no longer be in the folder)
+    old = json.load(open(OUT))["maps"] if os.path.exists(OUT) else []
+    known = {m["seed"]: m for m in old}
+    for k, m in maps.items():
+        known[k] = {kk: v for kk, v in m.items() if kk != "check"}
+    out = [known[k] for k in sorted(known)]
     json.dump({"note": "Prelim tournament maps rebuilt from replays (tools/prelim_maps.py)", "maps": out}, open(OUT, "w"), indent=1)
-    print("%d/%d maps identical; written %s" % (ok, len(maps), OUT))
+    print("%d/%d maps identical; %d maps in %s" % (ok, len(maps), len(out), OUT))
 
 
 if __name__ == "__main__":

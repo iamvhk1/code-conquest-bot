@@ -26,6 +26,13 @@ AGGRESSIVE = True
 ARMY_PLAN = [(80, 2), (100, 8), (115, 14), (130, 18), (175, 21)]   # (from turn, Standards wanted)
 ARMY_UPGRADES_FROM = 115     # WEAPON and ARMOR, alternating, up to level 3, from this turn
 ATTACK_FROM = 140            # Standards hunt anywhere from this turn; with nothing in sight they march on the enemy
+# Fixes from the round-2 replica losses (2026-12-05): in lost games they had WEAPON 1 at turn ~116, we at ~153.
+AGG_MATCH_WEAPONS = True     # match the opponent's WEAPON/ARMOR as soon as they buy (before more Standards)
+MATCH_MIN_MINERS = 4         # ... once we have this many Miners
+ATTACK_WHEN_READY = False    # tested: waiting until ready lost games once weapons are matched (127-29 vs 135-21)
+ATTACK_LATEST = 190          # ... but attack from this turn regardless (never just turtle)
+ENEMY_ARMY_MEMORY = 40       # turns an enemy Standard sighting counts towards their army size
+EARLY_SENSOR_TURN = 0        # >0: buy SENSOR from this turn (once we have 3 Miners); 0 = as before
 MARCH_RING = (3, 6)          # march goal: this many tiles past the enemy turret's range around their vault
 # 4-player games (finals): a separate plan, switched on automatically when there are more than 2 players.
 # Economy + bodyguards + ring (no all-in: attacking one opponent lets the other two grow), WEAPON/ARMOR matched to the
@@ -239,6 +246,14 @@ class Strategy:
         if n["MINER"] < (MIN_MINERS if w.turn < FLOOR_RAISE_TURN else MIN_MINERS_LATE):
             o.spawn("MINER")
             return
+        if EARLY_SENSOR_TURN and w.turn >= EARLY_SENSOR_TURN and w.levels["SENSOR"] == 0 and n["MINER"] >= 3:
+            if not o.upgrade("SENSOR"):
+                return                              # save for it: these maps have twice the mines
+        if AGG_MATCH_WEAPONS and n["MINER"] >= MATCH_MIN_MINERS:
+            behind = [u for u in ("WEAPON", "ARMOR") if w.levels[u] < self.enemy_level(u)]
+            if behind:
+                if not o.upgrade(behind[0]):
+                    return                          # save: matching their weapons comes before more Standards
         if n["STANDARD"] < self.army_target():
             o.spawn("STANDARD")
             return
@@ -255,6 +270,25 @@ class Strategy:
             o.upgrade("SENSOR")
         self.mining_upgrades(o)
         o.spawn(self.econ.spawn_choice() if USE_RELAY else "MINER")
+
+    def enemy_level(self, up):
+        w = self.w
+        return max((info["levels"].get(up, 0) for q, info in w.players.items() if q != w.me), default=0)
+
+    def enemy_army_seen(self):
+        """Enemy Standards seen in the last ENEMY_ARMY_MEMORY turns (distinct ids; a rough size of their army)."""
+        w = self.w
+        return sum(1 for t, r in w.enemy_seen.values() if r.cls == FIGHTER and w.turn - t <= ENEMY_ARMY_MEMORY)
+
+    def army_ready(self):
+        """Attack only when our WEAPON/ARMOR match theirs and our Standards >= their army as last seen."""
+        w = self.w
+        if not ATTACK_WHEN_READY or w.turn >= ATTACK_LATEST:
+            return True
+        if any(w.levels[u] < self.enemy_level(u) for u in ("WEAPON", "ARMOR")):
+            return False
+        ours = sum(1 for r in w.my_rovers if r.cls == FIGHTER)
+        return ours >= self.enemy_army_seen()
 
     def leader(self):
         """The richest opponent still alive (4-player strike target)."""
@@ -385,7 +419,8 @@ class Strategy:
     def play(self, o):
         w, p, c = self.w, self.p, self.combat
         self.marks = []
-        c.attack_mode = AGGRESSIVE and w.turn >= ATTACK_FROM and w.turns_left() > SPAWN_STOP_TURNS // 2
+        c.attack_mode = (AGGRESSIVE and w.turn >= ATTACK_FROM and w.turns_left() > SPAWN_STOP_TURNS // 2
+                         and self.army_ready())
         c.attack_owner = (self.leader() if self.ffa and w.turn >= FFA_STRIKE_FROM
                           and w.turns_left() > SPAWN_STOP_TURNS // 2 else None)
         c.begin_turn()

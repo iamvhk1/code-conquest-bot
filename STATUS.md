@@ -104,6 +104,54 @@ Status: ✅ done · 🔨 in progress · ⏳ next · 💤 later · ❌ dropped
 
   Farming lobbies don't punish aggression much, and pure farming is only marginally ahead (within noise). **Hybrid kept**: best vs fighters, level vs farmers, never last in 80 games. 1v1 aggressive vs farmers on the prelim maps: farmer 20–0, turtle 19–1.
 
+### Round 2 prelims (seeds 4811990xx)
+
+**Our record 7–24**, played by the defensive version uploaded before aggressive mode. 13 new maps, all rebuilt identically (map list now 23 maps: `p01`–`p10` round 1, `r056`–`r075` round 2). Opponents got stronger:
+
+| Opponent | Our record | Style now | Replica |
+|---|---|---|---|
+| victor_best_boy | 0–3 | Weapons first (WEAPON/ARMOR from ~90, 3 by ~200), attacks our half from ~117, raided our vault (up to 331) | `clone_victor_r2` (incl. end-of-game vault raid) |
+| Code_X1 (new) | 0–3 | Balanced from turn 1 (Standard/Miner/Carrier in turn), ARMOR first, all levels 3 | `clone_codex1` |
+| Zenith_Spartans | 1–3 | Carrier chains (70–96k ore passed), DRILL/CARGO 3, attacks from ~189 | `clone_zenith` |
+| Random_Bot (new) | 0–2 | SENSOR at 21, WEAPON/ARMOR 2 by 77, attacks from ~108 | `clone_randombot` |
+| aegis (new) | 1–3 | Scout first, slow economy, Standard-heavy late, fights at home | `clone_aegis` |
+| DevDynasty | 1–3 | WEAPON first (3 by ~156), wiped us once | `clone_devdynasty_r2` |
+| AlgoRiots | 2–5 | ~24 Miners, Scout, 7–12 Standards, fights at home | `clone_algoriots_r2` |
+| Spiders | 2–1 | More defensive than round 1 | `clone_spiders_r2` |
+| Mystery_Molecules | 0–1 | Slow economy, late army with WEAPON/ARMOR 3 | `clone_mystery` |
+
+Replica fixes while checking them against the replays: save for an upgrade only when it's 15+ turns overdue and the clone has 6+ Miners; buy upgrades only once the economy for that stage exists; alternate army and economy purchases (the real teams interleave). Unit mixes at turn 100 now match closely; replicas mine somewhat less than the real teams.
+
+**Final bot (aggressive 1v1) vs the round-2 replicas, 13 maps × 2 seats (`bash tools/clone_suite_r2.sh <label> <botdir>`):**
+
+| Replica | Record | Avg lead |
+|---|---|---|
+| zenith | 26–0 | +5,841 |
+| mystery | 25–1 | +6,568 |
+| aegis | 23–3 | +5,568 |
+| devdynasty_r2 | 21–5 | +4,460 |
+| randombot | 20–6 | +2,856 |
+| algoriots_r2 | 20–6 | +3,483 |
+| victor_r2 | 19–7 | +2,486 |
+| spiders_r2 | 19–7 | +3,287 |
+| codex1 | 18–8 | +1,532 |
+| **Total** | **191–43 (82%)** | |
+
+No eliminations, crashes or timeouts. Closest matchups: Code_X1, victor, Spiders (all weapons-first armies).
+
+**What we were lacking (43 losses vs 191 wins):** in lost games the opponent had WEAPON 1 at turn ~116 and we only at ~153 (WEAPON 2: 151 vs 173), so we lost fights with more Standards (15 vs 10 at turn 150; 23 kills vs 37 losses); our mining then collapsed (8.8k vs 13.4k in wins). Also: fixed-turn attacks regardless of strength, and 2.3–2.9 mine hits per game on these maps.
+
+**Fixes tested (six toughest replicas, 156 games each):**
+
+| Version | Record |
+|---|---|
+| Before | 117–39 |
+| **A: match their WEAPON/ARMOR as soon as they buy (once we have 4 Miners), before more Standards — kept** | **135–21** |
+| B: A + attack only when ready (levels matched, army ≥ seen; from 190 anyway) — off | 127–29 |
+| C: B + SENSOR at turn 55 — off | 125–31 |
+
+With A: vs all nine round-2 replicas **209–25 (89%)** (was 191–43); vs the round-1 clones on all 23 maps 210–20 (91%). `dist/mybot.zip` rebuilt.
+
 ## Decisions and strategy (and why)
 
 Each entry: the decision, the reason, and the evidence behind it. Newest decisions are at the bottom of each group.
@@ -355,6 +403,9 @@ python tools/package.py                   # -> dist/mybot.zip, checked against t
 ```
 
 ## Change log
+- **2026-12-05 (round 2):**
+  - Weapon matching in aggressive mode: vs round-2 replicas 191–43 → 209–25. "Attack when ready" and early SENSOR tested and left off.
+  - Round 2 replays (7–24 with the defensive bot) analysed; nine replicas built; 13 new maps added. Final aggressive bot vs the replicas: 191–43.
 - **2026-12-05:**
   - Farming bots (farmer, turtle) built; hybrid 4-player plan holds in farming lobbies too (28/40 firsts vs 29 for pure farming, 26 aggressive).
   - 4-player plan (hybrid: defend + farm, matched weapons, late strike on the leader): 29/40 firsts vs 23 for aggressive and 3 for defensive. On automatically in games with more than 2 players. `tools/ffa.py` added.
