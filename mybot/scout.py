@@ -54,36 +54,42 @@ class Scout:
         rock = ord("#")
         others = [w.idx(*v) for q, v in w.vaults.items() if q != w.me]
 
-        # 1. mines on the Miners' routes
-        route = self.route_cells(home_static)
-        goals = set()
-        for c in route:
-            for i in w.disc(c, ROUTE_WIDTH):
-                if (w.manhattan(i, c) <= ROUTE_WIDTH and not w.sensed_ever[i] and w.terrain[i] != rock
-                        and i not in w.mines):
-                    goals.add(i)
-        if goals:
-            self.phase[r.id] = "routes"
-            return p.field(sorted(goals), key=("scout-routes", len(goals)))
-
-        # 2. unseen tiles on our half
-        unknown = ord("?")
-        goals = [i for i in range(w.N) if w.terrain[i] == unknown and self.our_side(i, others)]
-        if goals:
-            self.phase[r.id] = "explore"
-            f = p.field(goals, key="scout-explore")
-            if f[r.i] < (1 << 29):
-                return f
-
-        # 3. portals on our half we haven't been through
+        # 1. portals on our half we haven't been through: route to adjacent tiles (step onto portal in strategy)
         portal = ord("P")
-        goals = [i for i in range(w.N) if w.terrain[i] == portal and i not in w.portal_exit
-                 and self.our_side(i, others)]
-        if goals:
-            self.phase[r.id] = "portals"
-            f = p.field(goals, key="scout-portals")
+        unk_portals = [i for i in range(w.N) if w.terrain[i] == portal and i not in w.portal_exit
+                       and self.our_side(i, others)]
+        if unk_portals:
+            adj = [n for q in unk_portals for _d, n in w.neighbors(q)
+                   if w.terrain[n] != rock and n not in w.mines]
+            if adj:
+                self.phase[r.id] = "portals"
+                f = p.field(adj, key=("scout-portals", tuple(unk_portals)))
+                if f[r.i] < (1 << 29):
+                    return f
+
+        # 2. unseen tiles on our half (corners/clusters): prefer cells whose mirrors are also unseen
+        unknown = ord("?")
+        unseen = [i for i in range(w.N) if w.terrain[i] == unknown and self.our_side(i, others)]
+        if unseen:
+            both = [i for i in unseen if all(w.terrain[m] == unknown for m in w.mirrors(i))]
+            goals = both or unseen
+            self.phase[r.id] = "explore"
+            f = p.field(goals, key=("scout-explore", len(goals)))
             if f[r.i] < (1 << 29):
                 return f
+
+        # 3. mines on the Miners' routes (while SENSOR is not yet bought)
+        if w.levels["SENSOR"] == 0:
+            route = self.route_cells(home_static)
+            goals = set()
+            for c in route:
+                for i in w.disc(c, ROUTE_WIDTH):
+                    if (w.manhattan(i, c) <= ROUTE_WIDTH and not w.sensed_ever[i] and w.terrain[i] != rock
+                            and i not in w.mines):
+                        goals.add(i)
+            if goals:
+                self.phase[r.id] = "routes"
+                return p.field(sorted(goals), key=("scout-routes", len(goals)))
 
         # 4. lookout on the enemy's route towards our best field
         if not LOOKOUT:

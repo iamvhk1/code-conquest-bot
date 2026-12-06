@@ -95,6 +95,10 @@ class World:
         self.blocked = {}                  # rover id -> turns in a row it wanted to move but couldn't (orders.plan_moves)
         self.expected = {}                 # rover id -> (start, planned end, entered cell) of last turn's moves
         self.bounce_cell = {}              # rover id -> cell it tried to enter last turn but the engine bounced it
+        self.portal_cooldown = {}          # portal cell -> turn until which we avoid it after a blocked exit
+        self.recent_warps = {}             # rover id -> (turn, portal_cell, exit_cell)
+        self.portal_deaths = {}            # portal cell -> [turn, ...] of deaths soon after warping through it
+        self.portal_ban_until = {}         # portal cell -> turn until which pathing/orders avoid entering it
         self.debug = False
         self.warnings = []
         self.turn_start = time.perf_counter()
@@ -221,11 +225,16 @@ class World:
         # Moves the engine bounced (someone else claimed the same tile): we're still where we started.
         # Silent in WARNINGS, so detect them here; orders avoid that tile next turn.
         self.bounce_cell = {}
+        bounced_ids = set()
         for r in self.my_rovers:
             e = self.expected.get(r.id)
             if e is not None and r.i == e[0] and e[1] != e[0]:
                 self.bounce_cell[r.id] = e[2]
+                bounced_ids.add(r.id)
                 self.blocked[r.id] = self.blocked.get(r.id, 0) + 1
+                if self.terrain[e[2]] == ord("P"):
+                    self.portal_cooldown[e[2]] = self.turn + 5
+        prev_expected = self.expected
         self.expected = {}
 
         changed = False
@@ -264,8 +273,54 @@ class World:
 
         changed |= self._forget_cleared_mines()
         changed |= self._use_known_map(cells)
+        changed |= self._track_portal_deaths(prev_expected, bounced_ids)
         if changed:
             self.map_version += 1
+
+    def _track_portal_deaths(self, prev_expected, bounced_ids):
+        """Record recent portal warps and ban a portal entrance if rovers keep dying shortly after using it."""
+        changed = False
+        # Record rovers that actually warped through a portal on the previous turn
+        for r in self.my_rovers:
+            if r.id in bounced_ids:
+                continue
+            e = prev_expected.get(r.id)
+            if e is not None and self.terrain[e[2]] == ord("P") and r.i != e[0]:
+                self.recent_warps[r.id] = (self.turn - 1, e[2], r.i)
+
+        # Check rovers lost this turn: either died on the warp turn itself or within 8 turns of warping
+        for rid in self.lost_ids:
+            p_cell = None
+            t_warp = self.turn - 1
+            e = prev_expected.get(rid)
+            if e is not None and self.terrain[e[2]] == ord("P"):
+                p_cell = e[2]
+            elif rid in self.recent_warps:
+                t_warp, p_cell, _ex = self.recent_warps[rid]
+            if p_cell is not None and self.turn - t_warp <= 8:
+                hist = [t for t in self.portal_deaths.get(p_cell, []) if self.turn - t <= 60]
+                hist.append(self.turn)
+                self.portal_deaths[p_cell] = hist
+                ban = 0
+                if len(hist) >= 3:
+                    ban = 99999
+                elif len(hist) >= 2:
+                    ban = self.turn + 120
+                elif self.turn - t_warp <= 3:
+                    ban = self.turn + 15
+                if ban > 0 and ban > self.portal_ban_until.get(p_cell, -1):
+                    self.portal_ban_until[p_cell] = ban
+                    changed = True
+                    log("t%d: portal %s unsafe (%d recent warp deaths, dt=%d), banning until t%d" % (
+                        self.turn, self.xy(p_cell), len(hist), self.turn - t_warp, ban))
+            self.recent_warps.pop(rid, None)
+
+        # Prune expired warps and expired temporary bans (re-enabling the portal edge when cooldown ends)
+        self.recent_warps = {k: v for k, v in self.recent_warps.items() if self.turn - v[0] <= 8}
+        for p_cell in [k for k, until in self.portal_ban_until.items() if self.turn > until]:
+            del self.portal_ban_until[p_cell]
+            changed = True
+        return changed
 
     def _forget_cleared_mines(self):
         """A known mine that is inside our sensing range but no longer shown as H has gone off.

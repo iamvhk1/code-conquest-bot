@@ -93,11 +93,20 @@ RAID_NEAR_MINERS = 0         # "within 8 of our Miners": it fired only 1-2 turns
 
 BRIGADE_BLOCKED = 1          # a loaded rover blocked this many turns in a row passes its cargo forward
 DELIVER_TURNS = 20           # a rover that received brigade cargo heads home with it for up to this many turns
+CARRIER_CHAIN_MIN = 0.45     # a Carrier this full passes its load forward to an empty closer Carrier
+STANDARD_LOOT_FRAC = 0.80    # a Standard only walks home from war when this full AND no fight is within LOADED_FIGHT_RADIUS
+LOOT_MIN_COINS = 15          # minimum coin pile to actively detour and collect
+LOOT_GRAB_RADIUS = 4         # max steps for Carriers / non-engaging Standards to detour for coins
+EARLY_ARMOR1_TURN = 105      # buy ARMOR 1 from this turn once economy (5+ Miners) is up
+EARLY_ARMOR2_TURN = 155      # buy ARMOR 2 from this turn once we have ARMOR2_MIN_STANDARDS
+ARMOR2_MIN_STANDARDS = 12
+EXPLORE_SCOUT_ON_UNKNOWN = False
+EXPLORE_SCOUT_MINERS = 6     # disabled: never delay Miners 5-7 / CARGO 1 for a Scout
 # Idle rovers get a job: a rover that did nothing for IDLE_TURNS turns without a reason (next to an enemy, a Carrier
 # beside a loaded Miner, a Miner waiting for its Carrier, holding with its group, guarding) is put to work.
 USE_IDLE_JOBS = True
 IDLE_TURNS = 3
-LOADED_FIGHT_RADIUS = 4      # a Standard carrying loot still fights enemies this close (two full Standards sat
+LOADED_FIGHT_RADIUS = 8      # a Standard carrying loot still fights enemies (or stays in battles) this close
                              # 46 turns in a dead end behind enemy Miners they never attacked)
 SEARCH_SKIP = 3              # an idle Standard moves on to the next search spot once this close to one
 # Cargo rescue: attacks resolve before transfers, so a rover killed this turn can't hand anything over. A loaded rover
@@ -111,8 +120,8 @@ SPAWN_STOP_TURNS = 60        # no new rovers in the last N turns: they can't pay
 RETURN_FRACTION = 0.6        # head home when the tile is empty and cargo is at least this full
 MIN_ORE = 5
 # End of game: cargo only banks within deposit_range (1) of the vault, i.e. on ~4 tiles, so crowds queue there.
-END_MARGIN = 3               # turns of slack when heading home at the end ...
-END_PER_LOADED = 4           # ... plus one turn per this many loaded rovers (queue at the deposit tiles)
+END_MARGIN = 6               # turns of slack when heading home at the end ...
+END_PER_LOADED = 3           # ... plus one turn per this many loaded rovers (queue at the deposit tiles)
 MIN_COINS = 5
 EXTRA_FIGHTERS = 2           # Standards wanted beyond the enemy fighters we've seen in our zone
 ARMOR_MAX = 2                # ARMOR levels to buy while fighting
@@ -252,6 +261,56 @@ class Strategy:
                 if x.id != r.id and o.transfer(r, x):
                     break
 
+    def carrier_chain(self, o, home_static, deposit_set):
+        """Dynamic Carrier chain/tree forward relay and Standard loot hand-off.
+        - A Standard carrying loot next to a friendly Carrier with room hands its loot over so it stays light.
+        - A loaded Carrier adjacent to a Carrier strictly closer to the vault either consolidates onto a returning
+          Carrier or swaps roles with an empty closer Carrier, cutting round-trip times and banking ore sooner."""
+        w = self.w
+        rng = w.cfg["transfer_range"]
+        carriers = [c for c in w.my_rovers if c.cls == "CARRIER" and o.final[c.id] not in deposit_set]
+        # 1. Standards carrying cargo hand off to any adjacent closer Carrier with room (keep fighters empty)
+        for r in w.my_rovers:
+            if r.cls != FIGHTER or not o.free(r) or r.id in o.receiving or o.final[r.id] in deposit_set:
+                continue
+            have = o.cargo_after_pickup(r) + o.delta.get(r.id, 0)
+            if have < LOOT_MIN_COINS:
+                continue
+            here = home_static[o.final[r.id]]
+            cands = [c for c in carriers if c.id != r.id
+                     and w.manhattan(o.final[r.id], o.final[c.id]) <= rng
+                     and home_static[o.final[c.id]] < here
+                     and w.cap(c) - o.expected_cargo(c) > 0]
+            for c in sorted(cands, key=lambda c: (home_static[o.final[c.id]], -(w.cap(c) - o.expected_cargo(c)))):
+                if o.transfer(r, c):
+                    if o.expected_cargo(c) >= w.cap(c) * 0.65:
+                        self.deliver[c.id] = w.turn + DELIVER_TURNS
+                    break
+
+        # 2. Carrier-to-Carrier forward relay along the tree toward the vault (outermost first)
+        for r in sorted(carriers, key=lambda c: (-home_static[o.final[c.id]], c.id)):
+            if not o.free(r) or r.id in o.receiving:
+                continue
+            have = o.cargo_after_pickup(r) + o.delta.get(r.id, 0)
+            if have <= 0:
+                continue
+            here = home_static[o.final[r.id]]
+            endgame = w.turns_left() <= here + w.end_margin + 2
+            cands = [x for x in carriers if x.id != r.id
+                     and w.manhattan(o.final[r.id], o.final[x.id]) <= rng
+                     and home_static[o.final[x.id]] < here
+                     and w.cap(x) - o.expected_cargo(x) > 0]
+            for x in sorted(cands, key=lambda x: (home_static[o.final[x.id]], -(w.cap(x) - o.expected_cargo(x)))):
+                hx = home_static[o.final[x.id]]
+                x_exp = o.expected_cargo(x)
+                x_room = w.cap(x) - x_exp
+                x_returning = x.id in self.deliver or x_exp >= w.cap(x) * 0.35 or hx <= 4
+                can_swap = x_room >= have and (have >= w.cap(r) * CARRIER_CHAIN_MIN or r.id in self.deliver or endgame)
+                if (x_returning or can_swap) and o.transfer(r, x):
+                    if o.expected_cargo(x) >= w.cap(x) * 0.65 or hx <= 8 or endgame:
+                        self.deliver[x.id] = w.turn + DELIVER_TURNS
+                    break
+
     def brigade(self, o, home_static):
         """Jam breaker (bucket brigade): a loaded rover that couldn't move hands its cargo to an adjacent teammate
         closer to the vault with room; that teammate is then sent home to deliver. Transfers resolve after movement,
@@ -328,13 +387,22 @@ class Strategy:
         """A useful job for a rover that has been idle without a reason (None: nothing better to do)."""
         w = self.w
         if r.cls == FIGHTER:
-            if r.cargo > 0:
-                return home_field                   # bring the loot home (cargo left at the end counts for nothing)
+            if r.cargo >= w.cap(r) * STANDARD_LOOT_FRAC and not any(
+                    w.manhattan(r.i, e.i) <= LOADED_FIGHT_RADIUS for e in w.enemies):
+                return home_field                   # bring full loot home when the area is clear
+            # Discover any seen portal on our half whose exit we still don't know
+            others = [w.idx(*v) for q, v in w.vaults.items() if q != w.me]
+            unk_portals = [i for i in range(w.N) if w.terrain[i] == ord("P") and i not in w.portal_exit
+                           and all(w.manhattan(i, w.home_i) < w.manhattan(i, v) + 4 for v in others)]
+            if unk_portals:
+                pf = self.p.field(unk_portals, key=("unk-portal", len(unk_portals)))
+                if pf[r.i] < (1 << 29):
+                    return pf
             if CAP_MODE and CAP_HOLD and not self.combat.attack_mode and w.turn >= SHIELD_FROM:
                 return None                         # cap mode: no lone raids, the front branch places it
             if MINING_ARMY and not self.combat.attack_mode:
                 return None                         # mining army: no lone raids, it mines near our Miners
-            spots =[q for q in self.search_spots() if w.manhattan(q, r.i) > SEARCH_SKIP]
+            spots = [q for q in self.search_spots() if w.manhattan(q, r.i) > SEARCH_SKIP]
             return self.p.field(spots, key=("search", tuple(sorted(spots)))) if spots else None
         if r.cls == "MINER":
             return ore_field if r.cargo < w.cap(r) else home_field
@@ -487,7 +555,7 @@ class Strategy:
         return self.p.field(goals, key=("front", fr, len(ore) > 0)) if goals else None
 
     def spend_aggressive(self, o):
-        """Aggressive mode: economy first, then the army on ARMY_PLAN, then WEAPON/ARMOR to 3, then the economy."""
+        """Aggressive mode: economy first, early ARMOR & exploration Scout on unknown maps, then army & upgrades."""
         w = self.w
         if w.turns_left() <= SPAWN_STOP_TURNS:
             self.mining_upgrades(o)
@@ -496,6 +564,12 @@ class Strategy:
         if n["MINER"] < (MIN_MINERS if w.turn < FLOOR_RAISE_TURN else MIN_MINERS_LATE):
             o.spawn("MINER")
             return
+        if (EXPLORE_SCOUT_ON_UNKNOWN and not w.map_known and self.scouts_spawned == 0
+                and n["MINER"] >= EXPLORE_SCOUT_MINERS and w.turn < 100
+                and not any(r.cls == "SCOUT" for r in w.my_rovers)):
+            if o.spawn("SCOUT"):
+                self.scouts_spawned += 1
+            return                                  # 1 cheap Scout maps all corners & portals on unknown maps
         if EARLY_SENSOR_TURN and w.turn >= EARLY_SENSOR_TURN and w.levels["SENSOR"] == 0 and n["MINER"] >= 3:
             if not o.upgrade("SENSOR"):
                 return                              # save for it: these maps have twice the mines
@@ -504,6 +578,13 @@ class Strategy:
             if behind:
                 if not o.upgrade(behind[0]):
                     return                          # save: matching their weapons comes before more Standards
+        if (w.levels["ARMOR"] == 0 and n["MINER"] >= 5
+                and w.turn >= EARLY_ARMOR1_TURN):
+            if not o.upgrade("ARMOR"):
+                return                              # +40% HP across all rovers once economy is up (150 ore)
+        if w.levels["ARMOR"] < 2 and w.turn >= EARLY_ARMOR2_TURN and n["STANDARD"] >= ARMOR2_MIN_STANDARDS:
+            if not o.upgrade("ARMOR"):
+                return                              # second HP upgrade (300 ore)
         target = self.army_target()
         if n["STANDARD"] < target:
             o.spawn("STANDARD")
@@ -760,6 +841,7 @@ class Strategy:
         if USE_CARGO_RESCUE:
             self.rescue_cargo(o)                    # before attacks: a doomed rover hands its loot over first
         c.plan_attacks(o)
+        o.enemy_cells -= c.killed_cells             # killed enemies vacate their tiles in step 2 (coins drop)
         self.mark('attacks')
         p.pin([r.i for r in w.my_rovers if not o.free(r)])   # attackers hold their tiles: path around them
 
@@ -767,6 +849,9 @@ class Strategy:
         unsafe = c.unsafe_cells()
         self.mark('unsafe')
         rock = ord("#")
+        tr = w.cfg["turret_range"]
+        others = [w.idx(*v) for q, v in w.vaults.items() if q != w.me]
+        home_static = p.field(deposit, key="home-static", use_crowd=False)
 
         def targets(avoid):
             out = [i for i in range(w.N)
@@ -778,14 +863,44 @@ class Strategy:
 
         goals = targets(unsafe) or targets(set())
         ore_field = p.field(goals, key="ore")
+        loot_all_goals = sorted({
+            i for i in range(w.N)
+            if ((i in c.killed_loot and c.killed_loot[i] >= LOOT_MIN_COINS)
+                or (w.coins[i] >= LOOT_MIN_COINS and w.coins_seen[i] == w.turn and i not in start_cells))
+            and w.terrain[i] != rock and i not in w.mines
+            and all(w.manhattan(i, v) > tr for v in c.enemy_vaults)
+        })
+        loot_safe_goals = [i for i in loot_all_goals if i not in unsafe]
+        loot_field_safe = p.field(loot_safe_goals, key=("loot-safe", tuple(loot_safe_goals))) if loot_safe_goals else None
+        loot_field_all = (loot_field_safe if len(loot_safe_goals) == len(loot_all_goals)
+                          else (p.field(loot_all_goals, key=("loot-all", tuple(loot_all_goals))) if loot_all_goals else None))
         away_field = p.field([i for i in range(w.N) if i != w.home_i and w.terrain[i] != rock], key="off-vault")
+        endgame_clearing = w.turns_left() <= 20 and any(x.cargo > 0 for x in w.my_rovers)
+        away_vault_field = (p.field([i for i in range(w.N) if w.manhattan(i, w.home_i) >= 5
+                                     and w.terrain[i] != rock and i not in w.mines], key="away-vault")
+                            if endgame_clearing else None)
+        unk_portal_goals = [i for i in range(w.N) if w.terrain[i] == ord("P") and i not in w.portal_exit
+                            and w.turn > w.portal_ban_until.get(i, -1)
+                            and all(w.manhattan(i, w.home_i) < w.manhattan(i, v) + 4 for v in others)]
+        unk_portal_adj = [n for q in unk_portal_goals for _d, n in w.neighbors(q)
+                          if w.terrain[n] != rock and n not in w.mines]
+        unk_portal_field = (p.field(unk_portal_adj, key=("unk-portal", tuple(unk_portal_goals)))
+                            if unk_portal_adj and w.turn >= 80 and not any(r.cls == "SCOUT" for r in w.my_rovers) else None)
+        portal_explorer = None
+        if unk_portal_field is not None:
+            cands = [r for r in w.my_rovers if r.cls == FIGHTER and o.free(r) and r.cargo == 0
+                     and unk_portal_field[r.i] < (1 << 29)]
+            if cands:
+                portal_explorer = min(cands, key=lambda r: (unk_portal_field[r.i], r.id)).id
         escorting = self.escorts.assign if USE_ESCORTS and USE_RELAY else {}
         ringing = self.ring.assign if USE_RING else {}
+        away_field = p.field([i for i in range(w.N) if i != w.home_i and w.terrain[i] != rock], key="off-vault")
         if USE_GROUP_HUNT:
             orphans = self.escorts.orphans if USE_ESCORTS else {}
             striking = self.offense.members() if USE_OFFENSE else set()
             hunters = [r for r in w.my_rovers if r.cls == FIGHTER and o.free(r) and r.id not in striking
-                       and (r.id in escorting or r.id in ringing or r.id in orphans or r.cargo < w.cap(r) // 2
+                       and (r.id in escorting or r.id in ringing or r.id in orphans
+                            or r.cargo < w.cap(r) * STANDARD_LOOT_FRAC
                             or any(w.manhattan(r.i, e.i) <= LOADED_FIGHT_RADIUS for e in w.enemies))]
             leash = dict(self.escorts.leash()) if escorting else {}
             leash.update(self.ring.leash() if ringing else {})
@@ -820,6 +935,25 @@ class Strategy:
                 flee = flee or c.flee_field()
                 wants.append((r, flee, {"priority": 2}))
                 continue
+            if (r.cargo > 0 and w.turns_left() <= home_field[r.i] + w.end_margin
+                    and (r.cls != FIGHTER or r.cargo >= 40
+                         or not any(w.manhattan(r.i, e.i) <= 6 for e in w.enemies))):
+                wants.append((r, home_field, {"priority": 2, "handoff": True}))
+                continue                            # endgame retreat: loaded rovers bank (fighters finish close fights)
+            if (endgame_clearing and r.cargo == 0 and w.manhattan(r.i, w.home_i) <= 3
+                    and r.id not in o.receiving and away_vault_field is not None
+                    and away_vault_field[r.i] < (1 << 29)):
+                wants.append((r, away_vault_field, {"priority": 0}))
+                continue                            # keep vault deposit ring clear for incoming loaded rovers
+            if r.id == portal_explorer and r.id not in c.engaging and r.id not in hunt_plan:
+                stepped = False
+                for d, n in w.neighbors(r.i):
+                    if n in unk_portal_goals and o.move(r, d, allow_unknown_portal=True):
+                        stepped = True
+                        break
+                if not stepped and unk_portal_field[r.i] > 0:
+                    wants.append((r, unk_portal_field, {"priority": 1}))
+                continue                            # discover unknown portal on our half
             if USE_IDLE_JOBS and self.idle.get(r.id, 0) >= IDLE_TURNS:
                 jf = self.idle_job(r, home_field, ore_field) if r.id not in self.combat.engaging else None
                 if jf is not None and jf[r.i] > 0 and jf[r.i] < (1 << 29):
@@ -843,14 +977,30 @@ class Strategy:
             elif r.id in hunt_plan:
                 hf = hunt_plan[r.id]
                 why[r.id] = "hunt" if engage else "rally"
-                if hf is not None and hf[r.i] > 0:
+                if (not engage and r.cls == FIGHTER and w.room(r) >= LOOT_MIN_COINS
+                        and loot_field_safe is not None and 0 < loot_field_safe[r.i] <= 2):
+                    wants.append((r, loot_field_safe, {"priority": 1}))
+                elif hf is not None and hf[r.i] > 0:
                     wants.append((r, hf, {"priority": 1}))
                 elif r.cargo < w.cap(r):
                     o.mine(r)                       # waiting at the rally point: mine if there's ore
                 continue
+            in_enemy_half = any(w.manhattan(r.i, v) <= w.manhattan(r.i, w.home_i) for v in others)
+            fight_nearby = any(w.manhattan(r.i, e.i) <= LOADED_FIGHT_RADIUS for e in w.enemies)
+            if (r.cls == FIGHTER and (c.attack_mode or c.attack_owner is not None or in_enemy_half)
+                    and r.cargo >= w.cap(r) * STANDARD_LOOT_FRAC and not fight_nearby
+                    and r.id not in escorting and r.id not in ringing):
+                wants.append((r, home_field, {"priority": 1, "handoff": True}))
+                continue                            # bring full loot home when no fight is nearby
+            if (r.cls == FIGHTER and w.room(r) >= LOOT_MIN_COINS and loot_field_all is not None
+                    and 0 < loot_field_all[r.i] <= LOOT_GRAB_RADIUS
+                    and (not c.one_hit(r) or (loot_field_safe is not None and loot_field_safe[r.i] <= LOOT_GRAB_RADIUS))):
+                lf = loot_field_safe if (loot_field_safe is not None and loot_field_safe[r.i] <= LOOT_GRAB_RADIUS) else loot_field_all
+                wants.append((r, lf, {"priority": 1}))
+                continue                            # grab dropped loot before enemy picks it up
             if ((c.attack_mode or c.attack_owner is not None) and r.cls == FIGHTER and r.id not in escorting
                     and r.id not in ringing
-                    and r.cargo < w.cap(r)):
+                    and (r.cargo < w.cap(r) * STANDARD_LOOT_FRAC or fight_nearby)):
                 mf = self.march_field()             # attack phase and no target for it: march on the enemy
                 if mf is not None and mf[r.i] > 0 and mf[r.i] < (1 << 29):
                     wants.append((r, mf, {"priority": 0}))
@@ -902,8 +1052,15 @@ class Strategy:
                 if sf is not None and sf[r.i] < (1 << 29):
                     wants.append((r, sf, {"priority": 0}))
                     continue
-            if r.cls == "SCOUT" and SCOUT_OPENER:
-                sf = self.scout.act(r, p.field(deposit, key="home-static", use_crowd=False), self.enemy_field())
+            if r.cls == "SCOUT" and (SCOUT_OPENER or EXPLORE_SCOUT_ON_UNKNOWN):
+                stepped = False
+                for d, n in w.neighbors(r.i):
+                    if n in unk_portal_goals and o.move(r, d, allow_unknown_portal=True):
+                        stepped = True
+                        break
+                if stepped:
+                    continue
+                sf = self.scout.act(r, home_static, self.enemy_field())
                 if sf is not None and sf[r.i] < (1 << 29) and sf[r.i] > 0:
                     wants.append((r, sf, {"priority": 0}))
                 continue
@@ -934,7 +1091,11 @@ class Strategy:
             elif USE_RELAY and r.cls == "CARRIER":
                 if r.id in o.receiving:
                     continue                        # a Miner is handing it cargo: stay put
-                field = self.econ.carrier(o, r, home_field)
+                if (loot_field_safe is not None and w.room(r) >= LOOT_MIN_COINS
+                        and r.cargo < w.cap(r) * 0.70 and 0 < loot_field_safe[r.i] <= LOOT_GRAB_RADIUS):
+                    field = loot_field_safe
+                else:
+                    field = self.econ.carrier(o, r, home_field)
             elif MINING_ARMY and r.cls == FIGHTER and not c.attack_mode:
                 if r.cargo >= w.cap(r) * ARMY_GIVE_FRACTION:
                     handed = False
@@ -961,7 +1122,8 @@ class Strategy:
         self.mark('rovers')
         self.mark("moves")
         self.hand_in(o, deposit_set)
-        self.brigade(o, p.field(deposit, key="home-static", use_crowd=False))
+        self.carrier_chain(o, home_static, deposit_set)
+        self.brigade(o, home_static)
         if USE_RELAY:
             self.econ.observe(o, set(self.escorts.assign) if USE_ESCORTS else ())
         c.free_attacks(o)

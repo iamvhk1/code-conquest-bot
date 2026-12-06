@@ -31,6 +31,7 @@ class Orders:
         self.entered_cells = set()
         self.enemy_cells = {e.i for e in w.enemies}
         self.delta = {}                      # rover id -> planned cargo change from mining / transfers
+        self.late_in = {}                    # rover id -> incoming cargo from a giver with higher id (resolves later)
         self.receiving = set()               # rovers getting cargo this turn: they must not move away
 
     # ------------------------------------------------------------------ queries
@@ -40,7 +41,8 @@ class Orders:
 
     def cargo_after_pickup(self, r):
         """Cargo once coins on its end-of-turn cell are picked up (step 5)."""
-        c = self.w.coins[self.final[r.id]]
+        pos = self.final[r.id]
+        c = self.w.coins[pos] if self.w.coins_seen[pos] == self.w.turn else 0
         return r.cargo + min(c, max(0, self.w.cap(r) - r.cargo))
 
     def expected_cargo(self, r):
@@ -77,7 +79,7 @@ class Orders:
         return True
 
     # ------------------------------------------------------------------ rover commands
-    def move(self, r, d, allow_vault=False, allow_mines=False):
+    def move(self, r, d, allow_vault=False, allow_mines=False, allow_unknown_portal=False):
         """Move one tile. Refuses moves the engine would bounce or that would block our own spawns."""
         w = self.w
         if r.id in self.acts or r.stuck or r.id in self.receiving:
@@ -94,9 +96,13 @@ class Orders:
             return False                     # bounced off this tile last turn: don't repeat a livelock
         land = n
         if t == ord("P"):
+            if w.turn <= w.portal_cooldown.get(n, -1) or w.turn <= w.portal_ban_until.get(n, -1):
+                return False                 # exit was camped/blocked or lethal recently: avoid livelock
             land = w.portal_exit.get(n)
             if land is None:
-                return False                 # unknown destination
+                if not allow_unknown_portal:
+                    return False             # unknown destination
+                land = n
         if n in self.enemy_cells or n in self.entered_cells:
             return False                     # enemy may stay put / two of ours entering the same tile
         if n in self.w.portal_exit and self.w.portal_exit[n] in self.entered_cells:
@@ -281,7 +287,7 @@ class Orders:
             return False
         if w.manhattan(self.final[r.id], self.final[target.id]) > w.cfg["transfer_range"]:
             return False
-        have = self.cargo_after_pickup(r) + self.delta.get(r.id, 0)
+        have = self.cargo_after_pickup(r) + self.delta.get(r.id, 0) - self.late_in.get(r.id, 0)
         # transfers resolve in giver-id order: cargo the target gives away itself only frees room before ours if
         # the target's id is lower than ours (otherwise "target is full": 73 warnings per game from the brigade)
         later_out = self.given.get(target.id, 0) if target.id > r.id else 0
@@ -295,6 +301,8 @@ class Orders:
         self.kind[r.id] = "T"
         self.delta[r.id] = self.delta.get(r.id, 0) - give
         self.delta[target.id] = self.delta.get(target.id, 0) + give
+        if r.id > target.id:
+            self.late_in[target.id] = self.late_in.get(target.id, 0) + give
         self.given[r.id] = self.given.get(r.id, 0) + give
         self.receiving.add(target.id)
         return True

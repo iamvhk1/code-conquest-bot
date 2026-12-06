@@ -17,7 +17,8 @@ Use per turn:
 from core.protocol import log
 
 FIGHTER = "STANDARD"
-NON_COMBAT = ("CARRIER", "SCOUT")   # Carriers only haul, the Scout only scouts: they never attack (they flee)
+NON_COMBAT = ("SCOUT",)             # Carriers fight when light or finishing kills; Scout never attacks
+CARRIER_FIGHT_MAX_CARGO = 60        # Carriers below this cargo help Standards fight and gang up
 FLEE_RADIUS = 2          # enemies this close can be next to us after their move
 ZONE_MARGIN = 4          # "our zone": cells up to this much closer to an enemy vault than to ours still count
 GUARD_RADIUS = 6         # also defend wherever our non-fighters are, within this distance
@@ -76,6 +77,8 @@ class Combat:
         self.planned = {}            # enemy id -> damage we've committed this turn
         self.attacking = set()       # our rover ids attacking this turn
         self.target_of = {}          # our rover id -> enemy it attacks this turn
+        self.killed_cells = set()    # enemy tiles guaranteed to be cleared by our attacks this turn
+        self.killed_loot = {}        # cell -> cargo of enemy killed there this turn
         self.last_hunt_field = None
         self.engaging = set()        # our Standards that plan_hunt sends into a fight this turn (not to a rally point)
         if not hasattr(self, "ring_posts"):
@@ -119,6 +122,8 @@ class Combat:
         w = self.w
         bad = set()
         for e in self.enemies:
+            if self.planned.get(e.id, 0) >= e.hp:
+                continue
             if e.cls == FIGHTER and not self.guards_win(e):
                 bad.update(self._diamond(e.i, FLEE_RADIUS))
         guards = [r.i for r in w.my_rovers if r.cls == FIGHTER]
@@ -189,26 +194,35 @@ class Combat:
                 continue
             total = sum(self.atk[r.id] for r in avail)
             if total >= left:
-                # finishing blow: the fewest hits that kill it, fighters first (they hit harder)
+                # finishing blow: the fewest hits that kill it, fighters first, then Miners, then light Carriers
                 chosen, dmg = [], 0
-                for r in sorted(avail, key=lambda r: (r.cls != FIGHTER, -self.atk[r.id])):
+                for r in sorted(avail, key=lambda r: (
+                        r.cls != FIGHTER, r.cls == "CARRIER",
+                        r.cls == "CARRIER" and r.cargo >= CARRIER_FIGHT_MAX_CARGO,
+                        r.cargo, -self.atk[r.id])):
                     if dmg >= left:
                         break
                     chosen.append(r)
                     dmg += self.atk[r.id]
             else:
+                # non-lethal trades: Carriers keep hauling/fleeing instead of trading hits
                 chosen = [r for r in avail if r.cls == FIGHTER]
+                miners = [r for r in avail if r.cls != "CARRIER"]
                 if chosen:
-                    chosen = avail          # one of our Standards is on it: the workers next to it hit back too
-                elif self._gang_up_wins(e, avail):
-                    chosen = avail
+                    chosen = miners         # one of our Standards is on it: Miners hit back too
+                elif miners and self._gang_up_wins(e, miners):
+                    chosen = miners
             for r in chosen:
-                if r.cls != FIGHTER and self.one_hit(r):
-                    continue                # a worker one hit from death steps away instead (should_flee)
+                if r.cls != FIGHTER and self.one_hit(r) and not (total >= left and not self._other_one_hit(r, e)):
+                    continue                # a worker one hit from death steps away unless killing e saves it
                 if o.attack(r, e):
                     self.planned[eid] = self.planned.get(eid, 0) + self.atk[r.id]
                     self.attacking.add(r.id)
                     self.target_of[r.id] = e
+            if self.planned.get(eid, 0) >= e.hp:
+                self.killed_cells.add(e.i)
+                if e.cargo > 0:
+                    self.killed_loot[e.i] = self.killed_loot.get(e.i, 0) + e.cargo
 
     def _gang_up_wins(self, target, group):
         """Does the group kill the target before the enemies next to it kill one of ours?"""
@@ -239,6 +253,13 @@ class Combat:
         """Could an enemy within reach next turn kill this rover with one hit?"""
         w = self.w
         return any(w.manhattan(r.i, e.i) <= FLEE_RADIUS and self.atk[e.id] >= r.hp for e in self.enemies)
+
+    def _other_one_hit(self, r, target):
+        """Could a surviving enemy other than `target` one-hit `r`?"""
+        w = self.w
+        return any(e.id != target.id and self.planned.get(e.id, 0) < e.hp
+                   and w.manhattan(r.i, e.i) <= FLEE_RADIUS and self.atk[e.id] >= r.hp
+                   for e in self.enemies)
 
     def join_field(self, r, guard):
         """A Miner steps in next to the enemy its guard is fighting, when it survives at least JOIN_HITS hits
@@ -276,7 +297,9 @@ class Combat:
         guards = [f for f in w.my_rovers if f.cls == FIGHTER and w.manhattan(r.i, f.i) <= TRUST_RADIUS]
         fighting = [f for f in w.my_rovers if f.cls != FIGHTER and f.id in self.attacking
                     and w.manhattan(r.i, f.i) <= FLEE_RADIUS]
-        if not any(e.cls == FIGHTER for e in threats) and r.cls not in NON_COMBAT:
+        if (not any(e.cls == FIGHTER for e in threats)
+                and (r.cls != "CARRIER" or r.cargo < CARRIER_FIGHT_MAX_CARGO)
+                and r.cls not in NON_COMBAT):
             fighting.append(r)                                     # vs enemy workers we can stand and hit back
         strength = self.power(guards + fighting)
         close_guard = any(w.manhattan(r.i, f.i) <= FLEE_RADIUS for f in guards)

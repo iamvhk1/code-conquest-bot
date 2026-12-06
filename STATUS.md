@@ -1,6 +1,6 @@
 # Code Conquest bot: plan and status
 
-Last updated: 2026-12-05
+Last updated: 2026-12-06
 
 Prelims: Dec 4–10 2026 (1v1, Elo-paired). Finals: Jan 4 2027 (free-for-all, probably 4 players).
 
@@ -10,12 +10,13 @@ Status: ✅ done · 🔨 in progress · ⏳ next · 💤 later · ❌ dropped
 
 ## Current state
 
-- **Bot** ([mybot/](mybot/)), as committed in `ef16614`:
-  - **Economy** ([economy.py](mybot/economy.py)): ore fields ranked per rover; Miner → Carrier relay with Carriers sized on measured output; full-load hand-overs, one Carrier per Miner; DRILL/CARGO when they pay back; end-of-game delivery.
-  - **Defence** ([combat.py](mybot/combat.py), [escort.py](mybot/escort.py), [ring.py](mybot/ring.py)): adaptive (lean until raiders are seen on our half, then bodyguards for every Miner + outer ring + ARMOR); early warning pairs existing Standards; group hunting with focus fire; workers flee or fight beside their guard; Carriers never fight.
+- **Bot** ([mybot/](mybot/)):
+  - **Economy** ([economy.py](mybot/economy.py), [strategy.py](mybot/strategy.py)): ore fields ranked per rover; Miner → Carrier relay with Carriers sized on measured output; dynamic Carrier-to-Carrier forward relay (`carrier_chain`) and Standard-to-Carrier loot hand-off; DRILL/CARGO when they pay back; endgame retreat (`END_MARGIN = 6`, `END_PER_LOADED = 3`) + vault-ring clearing.
+  - **Portals & exploration** ([world.py](mybot/core/world.py), [pathing.py](mybot/core/pathing.py), [orders.py](mybot/core/orders.py), [scout.py](mybot/scout.py)): idle Standards (`w.turn >= 80`) discover unknown portals on our half (`allow_unknown_portal=True`) with `portal_cooldown` (5t on blocked exit) and directional `portal_ban_until` (15t after 1 quick warp death, 120t/permanent after 2–3 recent warp deaths, keeping the return edge open).
+  - **Combat & loot** ([combat.py](mybot/combat.py), [escort.py](mybot/escort.py), [ring.py](mybot/ring.py)): group hunting with focus fire; Carriers take finishing blows and idle `free_attacks`; immediate loot pickup on vacated kill cells and visible coin piles (`LOOT_GRAB_RADIUS = 4`); Standards stay in fights (`LOADED_FIGHT_RADIUS = 8`, `STANDARD_LOOT_FRAC = 0.80`) before walking loot home.
   - **Movement**: planned together, cargo handoff, bucket brigade through jams, hand-in at the vault.
-  - **Off by default**: Scout ([scout.py](mybot/scout.py), your decision after tests), offence ([offense.py](mybot/offense.py)).
-- **Strategy now: aggressive mode** (see "Prelim games and opponent clones"): 87–13 vs the five opponent clones on the tournament maps.
+  - **Off by default**: Scout opener ([scout.py](mybot/scout.py)), offence ([offense.py](mybot/offense.py)).
+- **Strategy now: aggressive mode** (see "Prelim games and opponent clones"): **49–11 (81.7%)** vs the six round-3 clones (`bots`, `randombot_r3`, `sayash`, `fuckall`, `spiders_r3`, `ganga`), and **34–22 (61%, +1,137 avg lead)** head-to-head vs `bacfb53` across all 28 prelim maps (**8–2** on Round 3 maps).
 - **Earlier results (defensive version, no Scout):**
 
 | Test | Record | Avg lead |
@@ -36,7 +37,7 @@ Status: ✅ done · 🔨 in progress · ⏳ next · 💤 later · ❌ dropped
 
 - **Slowest turn:** 31 ms when a game runs alone (limit 250 ms). Up to 224 ms when 14 games share the CPU during benchmarks; per-section timing is logged for any turn over 100 ms.
 - The starter bots are weak opponents. Real teams will fight and plan better, so these numbers overstate our strength.
-- **Upload:** the active version on the site is still the one from Dec 4, 5:59 pm (none of the work since). `dist/mybot.zip` (rebuilt 2026-12-05, matches commit `ef16614`) has everything: upload it and press **Make active**.
+- **Upload:** `dist/mybot.zip` rebuilt 2026-12-06 (18 files, 98 KB zipped) with all Round-3 replay fixes: upload it and press **Make active**.
   - Upload statuses on the site: queued → compiling → ready (or failed). The leaderboard is updated by hand after each round.
 
 ---
@@ -494,6 +495,14 @@ python tools/package.py                   # -> dist/mybot.zip, checked against t
 ```
 
 ## Change log
+- **2026-12-06 (post-round-3 replay fixes):**
+  - Analysed Round 3 replays (`Aatakavala/round3/`) and fixed seven issues:
+    - **Unknown portal discovery & safety:** `Orders.move(..., allow_unknown_portal=True)` + `portal_explorer` (`w.turn >= 80`, using idle Standards without hurting early Miners) unlocks corner shortcuts on unseen maps; added `portal_cooldown` (5t on blocked exit) and `_track_portal_deaths` (`portal_ban_until`: 15t on 1 quick warp death, 120t on 2 deaths, permanent on 3+, directional so stranded rovers can still return home).
+    - **Dynamic Carrier forward relay (`carrier_chain`):** loaded Carriers pass cargo forward to strictly closer Carriers (consolidating returning loads or swapping roles with empty Carriers) and Standards hand loot to adjacent Carriers; fixed `late_in` giver-id ordering and stale coin checks in `Orders`.
+    - **Loot collection & surgical Carrier combat:** Carriers take finishing blows (`total >= left`) and idle `free_attacks` without stalling hauling for non-lethal trades; cleared `killed_cells` from `enemy_cells` after `plan_attacks` and added `loot_field_safe` / `loot_field_all` pickup (`LOOT_MIN_COINS = 15`, `LOOT_GRAB_RADIUS = 4`).
+    - **War-loot discipline & HP upgrades:** raised `LOADED_FIGHT_RADIUS = 8` and `STANDARD_LOOT_FRAC = 0.80` so Standards stay in active fights instead of returning early with partial loot; added `EARLY_ARMOR1_TURN = 105` (with 5+ Miners) and `EARLY_ARMOR2_TURN = 155` (`12+` Standards).
+    - **Endgame delivery:** raised `END_MARGIN = 6`, `END_PER_LOADED = 3`, added global endgame retreat for loaded rovers (keeping Standards in close fights `< 40` cargo until clear), and cleared empty rovers away from the vault ring in the last 20 turns.
+  - **Benchmarks (post-final edit):** Round-3 clone suite **45–15 → 49–11 (81.7%)** (`spiders_r3` `6–4 → 9–1`, `sayash` `9–1 (+6,277)`, `randombot_r3` `8–2 (+2,824)`, `fuckall` `9–1 (+4,682)`, `ganga` `10–0 (+6,777)`, `bots` `4–6 (+456)`); head-to-head vs `bacfb53` across all 28 prelim maps **34–22 (61%)**, avg bank **4,583 vs 3,446 (+1,137)** (**8–2** on Round-3 maps); `dist/mybot.zip` rebuilt.
 - **2026-12-05 (round 3, later):**
   - Real bots games analysed (STATUS: 'Real games vs bots'). Mining army and shorter Carrier wait built and tested: worse / even, both off (`MINING_ARMY = False`, `MINER_MAX_WAIT = 6`). New bots2 replica.
   - Cap mode (bots-style big army + bank), front Carriers and rescue retest built and tested: all worse (147–162 wins of 216 vs 175), switched off.

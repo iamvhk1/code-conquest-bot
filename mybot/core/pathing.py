@@ -52,6 +52,8 @@ class Pather:
                 if t == ROCK or n in mines:
                     continue
                 if t == PORTAL:
+                    if w.turn <= w.portal_ban_until.get(n, -1):
+                        continue
                     land = pexit.get(n)
                     if land is None:
                         continue
