@@ -16,7 +16,7 @@ Status: ✅ done · 🔨 in progress · ⏳ next · 💤 later · ❌ dropped
   - **Combat & loot** ([combat.py](mybot/combat.py), [escort.py](mybot/escort.py), [ring.py](mybot/ring.py)): group hunting with focus fire; Carriers take finishing blows and idle `free_attacks`; immediate loot pickup on vacated kill cells and visible coin piles (`LOOT_GRAB_RADIUS = 4`); Standards stay in fights (`LOADED_FIGHT_RADIUS = 8`, `STANDARD_LOOT_FRAC = 0.80`) before walking loot home.
   - **Movement**: planned together, cargo handoff, bucket brigade through jams, hand-in at the vault.
   - **Off by default**: Scout opener ([scout.py](mybot/scout.py)), offence ([offense.py](mybot/offense.py)).
-- **Strategy now: aggressive mode** (see "Prelim games and opponent clones"): **49–11 (81.7%)** vs the six round-3 clones (`bots`, `randombot_r3`, `sayash`, `fuckall`, `spiders_r3`, `ganga`), and **34–22 (61%, +1,137 avg lead)** head-to-head vs `bacfb53` across all 28 prelim maps (**8–2** on Round 3 maps).
+- **Strategy now: aggressive mode** (see "Prelim games and opponent clones"): **53–7 (88.3%)** vs the six round-3 clones (`bots 7–3`, `randombot_r3 9–1`, `sayash 9–1`, `fuckall 9–1`, `spiders_r3 9–1`, `ganga 10–0`), **217–17 (92.7%)** vs the nine round-2 replicas, **262–18 (93.6%)** vs the five round-1 clones across all 28 prelim maps, **40–0** vs Python starter, **32–8** vs raider, and **35–21 (62%, +1,193 avg lead)** head-to-head vs `bacfb53` (`28–28` vs `bb4fcda`).
 - **Earlier results (defensive version, no Scout):**
 
 | Test | Record | Avg lead |
@@ -394,7 +394,14 @@ Each entry: the decision, the reason, and the evidence behind it. Newest decisio
 1. ✅ Per-map ore-field analysis (item 0) + Miner–Carrier relay (item 3) + field assignment
 2. ✅ Protected mining (bodyguards, ring, adaptive defence), group hunting with focus fire, spending fixes, mining upgrades, Miner/Carrier balance, end of game, jam breaker.
 3. ✅ Offence built and tested (off: costs more than it gains so far). Scout built and tested (off).
-4. ⏳ **Next:** fighting retreat to our vault (designed: workers first, Standards as rear guard, fight with the turret); opponent tracker; full 200-game run of the current version; 4-player check.
+4. ⏳ **Next (testing plan):**
+   - ✅ **Home-guard reserve from `ATTACK_FROM = 140`:** `HOME_GUARD_RESERVE = 2` (when `>= 10` Standards) holds back 2 Standards leashed (`HOME_GUARD_LEASH = 10`) near our main field/vault to defend workers and mine nearby instead of marching 100% away (`49–11 → 53–7` on R3 clones, `bots` `4–6 → 7–3`).
+   - ❌ **Fighting retreat to our vault (tested & reverted):** rallying outnumbered Standards on our half all the way to the vault turret edge improved `bots` (`4–6 → 6–4`) but hurt overall (`47–13` on R3 clones, `16–40` vs `bb4fcda`): pulling back on mid-field raids abandoned workers.
+   - **Unblock spawns during `AGG_MATCH_WEAPONS`:** test higher `MATCH_MIN_MINERS` (`6–8`) or a minimum Standard floor / threat check before halting spawns to save for `WEAPON`/`ARMOR` (addresses `2` Standards at turn 100 and `4–7` Miners all game in Round 3).
+   - **Idle Standards mine on `ARMY_PLAN`:** keep the turn-0–80 Miner/Carrier opening (unlike `MINING_ARMY` at turn 30), and let Standards mine near our fields during turns `80–139` or while waiting for targets, handing off to Carriers.
+   - **Lightweight endgame vault raid** (last ~10–15 turns if unguarded).
+   - **Previous-commit regression & A/B testing:** run `bash tools/vs_commit.sh <commit>` head-to-head against prior behavioral milestones (`bb4fcda`, `bacfb53`, `6faa9b5`, `fdb68df`, `ef16614`) alongside `clone_suite_r2.sh` / `clone_suite_r3.sh` and `tools/ffa.py`.
+   - **Opponent tracker, full 200-game run, and 4-player check** once finals map size is known.
 
 Each step is benchmarked on its own.
 
@@ -488,6 +495,9 @@ Before: our rovers hit **~9 mines per game** (60 HP each, never healed; 38 rover
 ```
 # in WSL, from this folder
 python3 tools/bench.py --vs python        # also: --vs cpp, --vs idle, --maps m04,m17
+bash tools/clone_suite_r2.sh cur          # vs round-2 replicas (13 maps x 2 seats)
+bash tools/clone_suite_r3.sh cur          # vs round-3 replicas (5 maps x 2 seats)
+bash tools/vs_commit.sh 6faa9b5           # head-to-head: current mybot vs an older commit (default: HEAD~1)
 python3 tools/mapgen/test_known_maps.py
 
 # packaging (Windows or WSL)
@@ -495,6 +505,10 @@ python tools/package.py                   # -> dist/mybot.zip, checked against t
 ```
 
 ## Change log
+- **2026-12-06 (home-guard reserve & fighting-retreat test):**
+  - **Tested & reverted `USE_FIGHTING_RETREAT`:** pulling outnumbered Standards on our half back to the vault turret edge improved `bots` (`4–6 → 6–4`) but lost overall (`47–13` on R3 clones; `16–40`, `2,803 vs 4,753` head-to-head vs `bb4fcda`) because it pulled Standards off mid-field raids too early.
+  - **Tested & kept `HOME_GUARD_RESERVE = 2`** (`HOME_GUARD_MIN_ARMY = 10`, `HOME_GUARD_LEASH = 10`): during `attack_mode` in 1v1, keeps the 2 closest Standards leashed near our busiest field/vault instead of marching 100% away (`HOME_GUARD_RESERVE = 3` was `51–9` R3 / `29–27` vs `bb4fcda`; `2` was `53–7` R3 / `28–28` vs `bb4fcda`).
+  - **Benchmarks (post-final edit):** Round-3 clones **49–11 → 53–7 (88.3%)** (`bots` `4–6 → 7–3 (+922)`, `randombot_r3` `9–1`, `sayash` `9–1`, `fuckall` `9–1`, `spiders_r3` `9–1`, `ganga` `10–0`); Round-2 replicas **217–17 (92.7%)**; Round-1 clones (all 28 prelim maps) **262–18 (93.6%)**; vs Python starter **40–0** (`7,807 vs 57`); vs raider **32–8** (`7,179 vs 2,068`); head-to-head vs `bacfb53` **35–21 (62%, +1,193 avg lead)** (`9–1` on Round-3 maps) and vs `bb4fcda` **28–28 (50%, 3,916 vs 3,956)**; 0 crashes, 0 timeouts; `dist/mybot.zip` rebuilt (98 KB).
 - **2026-12-06 (post-round-3 replay fixes):**
   - Analysed Round 3 replays (`Aatakavala/round3/`) and fixed seven issues:
     - **Unknown portal discovery & safety:** `Orders.move(..., allow_unknown_portal=True)` + `portal_explorer` (`w.turn >= 80`, using idle Standards without hurting early Miners) unlocks corner shortcuts on unseen maps; added `portal_cooldown` (5t on blocked exit) and `_track_portal_deaths` (`portal_ban_until`: 15t on 1 quick warp death, 120t on 2 deaths, permanent on 3+, directional so stranded rovers can still return home).

@@ -100,6 +100,9 @@ LOOT_GRAB_RADIUS = 4         # max steps for Carriers / non-engaging Standards t
 EARLY_ARMOR1_TURN = 105      # buy ARMOR 1 from this turn once economy (5+ Miners) is up
 EARLY_ARMOR2_TURN = 155      # buy ARMOR 2 from this turn once we have ARMOR2_MIN_STANDARDS
 ARMOR2_MIN_STANDARDS = 12
+HOME_GUARD_RESERVE = 2       # Standards held on our half during attack_mode to defend workers (0 = off)
+HOME_GUARD_MIN_ARMY = 10     # only hold back home guards once we have at least this many Standards
+HOME_GUARD_LEASH = 10        # home guards engage enemies within this of our main field/vault
 EXPLORE_SCOUT_ON_UNKNOWN = False
 EXPLORE_SCOUT_MINERS = 6     # disabled: never delay Miners 5-7 / CARGO 1 for a Scout
 # Idle rovers get a job: a rover that did nothing for IDLE_TURNS turns without a reason (next to an enemy, a Carrier
@@ -894,16 +897,26 @@ class Strategy:
                 portal_explorer = min(cands, key=lambda r: (unk_portal_field[r.i], r.id)).id
         escorting = self.escorts.assign if USE_ESCORTS and USE_RELAY else {}
         ringing = self.ring.assign if USE_RING else {}
+        home_guards = set()
+        if HOME_GUARD_RESERVE > 0 and AGGRESSIVE and c.attack_mode and not self.ffa:
+            fighters = [r for r in w.my_rovers if r.cls == FIGHTER and o.free(r)
+                        and r.id not in escorting and r.id not in ringing]
+            if len(fighters) >= HOME_GUARD_MIN_ARMY:
+                fighters.sort(key=lambda r: (w.manhattan(r.i, w.home_i), r.id))
+                home_guards = {r.id for r in fighters[:HOME_GUARD_RESERVE]}
         away_field = p.field([i for i in range(w.N) if i != w.home_i and w.terrain[i] != rock], key="off-vault")
         if USE_GROUP_HUNT:
             orphans = self.escorts.orphans if USE_ESCORTS else {}
             striking = self.offense.members() if USE_OFFENSE else set()
             hunters = [r for r in w.my_rovers if r.cls == FIGHTER and o.free(r) and r.id not in striking
-                       and (r.id in escorting or r.id in ringing or r.id in orphans
+                       and (r.id in escorting or r.id in ringing or r.id in orphans or r.id in home_guards
                             or r.cargo < w.cap(r) * STANDARD_LOOT_FRAC
                             or any(w.manhattan(r.i, e.i) <= LOADED_FIGHT_RADIUS for e in w.enemies))]
             leash = dict(self.escorts.leash()) if escorting else {}
             leash.update(self.ring.leash() if ringing else {})
+            if home_guards:
+                anchor = self.station() or w.home_i
+                leash.update({g: (anchor, HOME_GUARD_LEASH) for g in home_guards})
             leash.update({g: (cell, 8) for g, (_t, cell) in orphans.items()})   # hunt around where its Miner died
             hunt_plan = c.plan_hunt(hunters, leash, urgent=set(orphans))
             self.mark('fields+hunt')
@@ -954,7 +967,7 @@ class Strategy:
                 if not stepped and unk_portal_field[r.i] > 0:
                     wants.append((r, unk_portal_field, {"priority": 1}))
                 continue                            # discover unknown portal on our half
-            if USE_IDLE_JOBS and self.idle.get(r.id, 0) >= IDLE_TURNS:
+            if USE_IDLE_JOBS and self.idle.get(r.id, 0) >= IDLE_TURNS and r.id not in home_guards:
                 jf = self.idle_job(r, home_field, ore_field) if r.id not in self.combat.engaging else None
                 if jf is not None and jf[r.i] > 0 and jf[r.i] < (1 << 29):
                     wants.append((r, jf, {"priority": 0, "handoff": jf is home_field and r.cargo > 0}))
@@ -999,7 +1012,7 @@ class Strategy:
                 wants.append((r, lf, {"priority": 1}))
                 continue                            # grab dropped loot before enemy picks it up
             if ((c.attack_mode or c.attack_owner is not None) and r.cls == FIGHTER and r.id not in escorting
-                    and r.id not in ringing
+                    and r.id not in ringing and r.id not in home_guards
                     and (r.cargo < w.cap(r) * STANDARD_LOOT_FRAC or fight_nearby)):
                 mf = self.march_field()             # attack phase and no target for it: march on the enemy
                 if mf is not None and mf[r.i] > 0 and mf[r.i] < (1 << 29):

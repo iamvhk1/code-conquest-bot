@@ -11,7 +11,7 @@ The bot plays in three phases.
 |---|---|---|
 | Economy | 0 to ~90 | Relay economy: Miners hand ore to Carriers. Carriers are sized on how much ore Miners really dig. Miners hand over full loads, and each Miner has its own Carrier. |
 | Army | from 80 | Builds up to 2 → 8 → 14 → 18 → 21 Standards. **Matches the opponent's WEAPON and ARMOR as soon as they buy** (once we have 4 Miners), before more Standards. From turn 115, also buys WEAPON and ARMOR alternately up to level 3. |
-| Attack | from 140 | Attacks anywhere on the map, enemy Miners and Carriers first. Uses group fighting with focus fire. With no enemy in sight, it marches on their base area. |
+| Attack | from 140 | Attacks anywhere on the map, enemy Miners and Carriers first (holding back `HOME_GUARD_RESERVE = 2` Standards near home once at `>= 10` Standards). Uses group fighting with focus fire. With no enemy in sight, the main army marches on their base area. |
 
 **Evidence:** against the nine round-2 opponent replicas (13 maps × 2 seats) **214–20 (91%)**; against the five
 round-1 clones on all 23 tournament maps 210–20 (91%), where the earlier defensive bot went 41–59. Also 20–0 against
@@ -67,12 +67,17 @@ Each of these is still in the code and can be turned back on with one setting.
 | Farming bots | `clone_farmer` and `clone_turtle` |
 | 4-player games | `python3 tools/ffa.py --opps a,b,c` |
 | Other opponents | The raider in three strengths, the Python and C++ starter bots, and unknown maps (`--seeds`) |
+| Previous commits | `bash tools/vs_commit.sh <commit>` runs `mybot/` head-to-head against a prior commit's `mybot/` (use behavioral milestones like `bacfb53`, `6faa9b5`, `fdb68df`, `ef16614`) |
 | Rule | A change is kept only when a larger test confirms it. 8-game results were often noise |
 
 ## Still open
 
-1. Upload `dist/mybot.zip` on the Submit page and press **Make active**. The site still runs the Dec 4 version.
-2. Optional improvements:
-   - a fighting retreat to our vault when outnumbered;
-   - a closer look at victor-style economies (Carrier-to-Carrier chains);
-   - a 4-player check once the finals' map size is known.
+1. Upload `dist/mybot.zip` (rebuilt 2026-12-06 with `bb4fcda`) on the Submit page and press **Make active**.
+2. Suggested changes to test next (targeting the remaining Round-3 / `bots` `4–6` gaps):
+   - **Unblock spawns during `AGG_MATCH_WEAPONS`:** test raising `MATCH_MIN_MINERS` (e.g. `6–8`) or gating upgrade-saving behind a minimum Standard floor / spotted enemy threat so we don't stall at 2 Standards by turn 100 and 4–7 Miners;
+   - **Idle Standards mine (without early turn-30 spawns):** keep the turn-0–80 Miner/Carrier opening, and let already-built Standards (turns 80–139 or waiting for targets) mine near our fields and hand off to Carriers;
+   - **Home-guard reserve on `ATTACK_FROM = 140`:** ✅ tested & kept (`HOME_GUARD_RESERVE = 2`: `53–7` R3 clones, `bots` `7–3`, `217–17` R2 replicas);
+   - **Fighting retreat to our vault:** ❌ tested & reverted (`47–13` R3 clones, `16–40` vs `bb4fcda` — pulling back on mid-field raids abandoned workers);
+   - **Lightweight end-of-game vault raid** (last ~10–15 turns when the enemy vault is unguarded);
+   - **Previous-commit regression check** (`bash tools/vs_commit.sh <commit>`) alongside `clone_suite_r2.sh` / `clone_suite_r3.sh` (A/B suite + head-to-head);
+   - **4-player check** once the finals' map size is known.
