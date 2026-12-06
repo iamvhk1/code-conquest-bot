@@ -13,10 +13,11 @@ Status: ✅ done · 🔨 in progress · ⏳ next · 💤 later · ❌ dropped
 - **Bot** ([mybot/](mybot/)):
   - **Economy** ([economy.py](mybot/economy.py), [strategy.py](mybot/strategy.py)): ore fields ranked per rover; Miner → Carrier relay with Carriers sized on measured output; dynamic Carrier-to-Carrier forward relay (`carrier_chain`) and Standard-to-Carrier loot hand-off; DRILL/CARGO when they pay back; endgame retreat (`END_MARGIN = 6`, `END_PER_LOADED = 3`) + vault-ring clearing.
   - **Portals & exploration** ([world.py](mybot/core/world.py), [pathing.py](mybot/core/pathing.py), [orders.py](mybot/core/orders.py), [scout.py](mybot/scout.py)): idle Standards (`w.turn >= 80`) discover unknown portals on our half (`allow_unknown_portal=True`) with `portal_cooldown` (5t on blocked exit) and directional `portal_ban_until` (15t after 1 quick warp death, 120t/permanent after 2–3 recent warp deaths, keeping the return edge open).
-  - **Combat & loot** ([combat.py](mybot/combat.py), [escort.py](mybot/escort.py), [ring.py](mybot/ring.py)): group hunting with focus fire; Carriers take finishing blows and idle `free_attacks`; immediate loot pickup on vacated kill cells and visible coin piles (`LOOT_GRAB_RADIUS = 4`); Standards stay in fights (`LOADED_FIGHT_RADIUS = 8`, `STANDARD_LOOT_FRAC = 0.80`) before walking loot home.
+  - **Combat & loot** ([combat.py](mybot/combat.py), [escort.py](mybot/escort.py), [ring.py](mybot/ring.py)): group hunting with focus fire; outnumbered non-engaging Standards step back (`should_flee`) and rally toward home avoiding dead-ends (`rally_field`); Carriers take finishing blows and idle `free_attacks`; immediate loot pickup on vacated kill cells and visible coin piles (`LOOT_GRAB_RADIUS = 4`); Standards stay in fights (`LOADED_FIGHT_RADIUS = 8`, `STANDARD_LOOT_FRAC = 0.80`) and idle Standards mine central ore from turn 95 (`center_ore_field`) while a `min(3, n // 6)` outer picket (`station_field`) screens our busiest Miner field from turn 120.
+  - **Upgrades & spending** ([strategy.py](mybot/strategy.py)): `AGG_MATCH_WEAPONS` capped by Standard count (`1` until `6+`, `2` until `10+`) so level-2/3 enemy upgrades don't freeze spawns; early `WEAPON 1` at `n["STANDARD"] >= 4` from turn 105 (`EARLY_ARMOR1_TURN = 105`) after `ARMOR 1`.
   - **Movement**: planned together, cargo handoff, bucket brigade through jams, hand-in at the vault.
-  - **Off by default**: Scout opener ([scout.py](mybot/scout.py)), offence ([offense.py](mybot/offense.py)).
-- **Strategy now: aggressive mode** (see "Prelim games and opponent clones"): **53–7 (88.3%)** vs the six round-3 clones (`bots 7–3`, `randombot_r3 9–1`, `sayash 9–1`, `fuckall 9–1`, `spiders_r3 9–1`, `ganga 10–0`), **217–17 (92.7%)** vs the nine round-2 replicas, **262–18 (93.6%)** vs the five round-1 clones across all 28 prelim maps, **40–0** vs Python starter, **32–8** vs raider, and **35–21 (62%, +1,193 avg lead)** head-to-head vs `bacfb53` (`28–28` vs `bb4fcda`).
+  - **Off by default**: Scout opener and `EXPLORE_SCOUT_ON_UNKNOWN` ([scout.py](mybot/scout.py), re-tested and slower: 51–9 vs 54–6), offence ([offense.py](mybot/offense.py)).
+- **Strategy now: aggressive mode + Round-4 fixes** (see "Round 4 prelims"): **54–6 (90.0%)** on the Round-3 clone suite (`bots` `7–3`, `spiders_r3` `10–0`, `fuckall` `10–0`, `ganga` `10–0`, `sayash` `9–1`, `randombot_r3` `8–2`), **10–0 (100%)** vs `clone_bots2` (`+4,927` avg bank lead), **39–9 (81.3%)** on the new Round-4 clone suite, **221–13 (94.4%)** on Round-2 clones, **40–0** vs Python (`8,307 vs 69`) and C++ (`6,371 vs 59`), **29–27 (`+384` avg bank)** vs `bb4fcda` across all 28 prelim maps, **29–27 (`+180` avg bank)** vs `cadefcd` (`7–3` on R3 maps), and **5–3** vs `bb4fcda` on Round-4 seeds (`668135115–668135118`).
 - **Earlier results (defensive version, no Scout):**
 
 | Test | Record | Avg lead |
@@ -37,7 +38,7 @@ Status: ✅ done · 🔨 in progress · ⏳ next · 💤 later · ❌ dropped
 
 - **Slowest turn:** 31 ms when a game runs alone (limit 250 ms). Up to 224 ms when 14 games share the CPU during benchmarks; per-section timing is logged for any turn over 100 ms.
 - The starter bots are weak opponents. Real teams will fight and plan better, so these numbers overstate our strength.
-- **Upload:** `dist/mybot.zip` rebuilt 2026-12-06 (18 files, 98 KB zipped) with all Round-3 replay fixes: upload it and press **Make active**.
+- **Upload:** `dist/mybot.zip` rebuilt 2026-12-06 (18 files, 375 KB unzipped, 98 KB zipped) with all Round-4 replay fixes: upload it and press **Make active**.
   - Upload statuses on the site: queued → compiling → ready (or failed). The leaderboard is updated by hand after each round.
 
 ---
@@ -243,6 +244,44 @@ Four real round-3 games (we lost all four: 472–7046, 0–1548 wiped out, 0–6
 - **bots uses Standards as mining fighters.** A Standard mines half as fast as a Miner (10 vs 20 per turn) but costs 100 vs 115 and fights at full strength. bots has 5–11 of them by turn 100, mining ~1k per 50 turns, so it has a full army by turn 125 at little cost to its economy. Our Standards mine almost nothing (0% of their turns after 100).
 - **We never got to attack.** Our "attack from 140" army spent all its turns on our own half: bots came over with about twice our Standards from turn ~125, and our army died there in pieces (34, 5, 15, 27 Standards lost). At our workers' deaths there were 3–14 bots Standards within 4 tiles and 0–3 of ours within 5.
 - **Their workers were never touched** (0–2 lost per game), so their economy just kept going.
+
+### Round 4 prelims (seeds 668135115–668135118) and fixes (2026-12-06)
+
+**Our record 11–21 (32 games)**, played by `bb4fcda` on unseen seeds `668135115–668135118` (`Aatakavala/round4/`). Four concrete issues stood out from the replays:
+
+1. **Outnumbered Standards trapped in dead-ends (`Aatakavala_vs_Random_Bot_seed668135115`, turn 105–114):** `Combat.should_flee` returned `False` unconditionally for `FIGHTER`, while `rally_field` used coarse `manhattan(i, home_i) // 4` scoring—sending Standard `#1` (`hp=80`) into a rock dead-end at `(14, 10)` where two enemy Standards (`#13`, `#21`) trapped and killed it `1v2`.
+2. **Spawn starvation from weapon matching:** Across all 32 Round 4 games, `Aatakavala` had only `1–3` Standards at turn 100 (`bots` had `7–15`, `Spiders` `5–6`, `TechonAI` `5–8`, `Random_Bot` `4`). `AGG_MATCH_WEAPONS` tried to save 300+ ore for level-2 enemy upgrades when we only had 2 Standards (freezing spawns until turn 111 vs `Random_Bot`).
+3. **Late central ore contesting & lagging early `WEAPON 1`:** Mid-map ore remained unmined until after enemy raids (~turn 120), while `WEAPON 1` waited behind 14 Standards until turn ~122–130.
+4. **Raider penetration from turn 140+:** `187/199` worker combat deaths in Round 4 (`6.2/game`, `111/199` within 3 tiles of a friendly Standard) happened from turn 140 onward (`avg vault dist 15.3`), once `march_field()` pulled all idle Standards forward toward the enemy vault and left outer Miner fields unscreened.
+
+**Changes implemented (ablated individually against `bb4fcda`):**
+
+- **Outnumbered Standard retreat & safe rally ([mybot/combat.py](mybot/combat.py)):** `Combat.should_flee` lets non-attacking, non-engaging `FIGHTER` rovers step back when enemies within `FLEE_RADIUS` out-power friendly `FIGHTER`s within `TRUST_RADIUS`; `Combat.rally_field` weights exact home distance `w.manhattan(i, w.home_i)` with a `+4` penalty on `<= 2`-exit dead-ends.
+- **Level-gated `AGG_MATCH_WEAPONS` & early `WEAPON 1` ([mybot/strategy.py](mybot/strategy.py)):** `spend_aggressive` caps weapon/armor matching to level `1` until `6+` Standards (`2` until `10+`), and buys `WEAPON 1` (`150` ore) once `n["STANDARD"] >= 4` and `w.turn >= EARLY_ARMOR1_TURN` (`105`).
+- **Central ore mining by idle Standards ([mybot/strategy.py](mybot/strategy.py)):** `Strategy.center_ore_field` sends idle, non-attacking Standards (`w.turn >= 95`, `not self.ffa`) to contested/central fields outside enemy turret range instead of leaving fragile Miners on mid-map early.
+- **Outer defensive picket ([mybot/strategy.py](mybot/strategy.py)):** From `w.turn >= 120` with `>= 10` Standards (`not self.ffa`), up to `min(3, len(our_f) // 6)` non-engaging empty Standards closest to `self.station()` hold `self.station_field()` ahead of our busiest Miner field (still joining nearby `plan_hunt` fights) while the remaining army marches.
+
+**Ablations tested and rejected:**
+
+| Experiment | Result | Outcome |
+|---|---|---|
+| Bundled `r4_v1` (`CONTESTED_EARLY_FACTOR = 0.80`, early `ARMY_PLAN` `(80,5),(95,10)`, `counter_raiders`, worker-march) | 3–5 vs `bb4fcda` on R4 seeds; 24–32 (43%) on 28 prelim maps (`mine hits` `5.0/g`); 5–5 vs `clone_bots2` | ❌ Miners walked into unguarded mid-map mines and worker/Carrier buildup stalled |
+| Scaling `ARMY_PLAN` via `enemy_army_seen()` (t85 / t120) or `(128,19),(155,23)` | `spiders_r3` `8–2 → 7–3`; 27–29 vs `abl2` on 28 prelim maps | ❌ `enemy_army_seen` counts dead enemy Standards within `40`t and over-spends |
+| `counter_raiders` (2–3 Standards sent to enemy fields at t115+), `march_field` seen-worker priority, 16-worker cap at t120 | `spiders_r3` `8–2 → 7–3` (`counter_raiders`); 4–4 neutral (`march_field`); 3–5 vs `abl2` on R4 seeds (worker cap) | ❌ Weakened home/center defense or cut late income |
+| Standards stay in center ore until full cargo (`cap`), tighter worker `should_flee` guard (`1.5x`), `ARMOR 2` at turn 135 | 23–33 (41%) vs `abl2` (full-cargo); 28–28 / `51–9` (`should_flee` 1.5x); 28–28 / `spiders_r3` `7–3` (`ARMOR 2` t135) | ❌ Delayed banking, paused mining next to guards, or thinned Standard count vs `spiders_r3` |
+| `EXPLORE_SCOUT_ON_UNKNOWN = True` (one 70-ore Scout after 6 Miners) | 51–9 vs 54–6 (`clone_suite_r3`); 27–29 (48%) vs `Exp 2C` on 28 prelim maps; 4–4 (`-451` avg bank) on R4 seeds | ❌ `70`-ore Scout still slows the t50–80 ramp (`mine hits` `2.7 → 2.4`); kept `False` |
+
+**Round 4 replicas (`tools/bots/clones/clone.py`, `tools/clone_suite_r4.sh`):** added six profiles modeled from `Aatakavala/round4/` replays (`bots_r4`, `techonai_r4`, `spiders_r4`, `fuckall_r4`, `thetasigma_r4`, `rookies_r4`) run across seeds `668135115–668135118` × both seats (48 games):
+
+| Round 4 replica | `bb4fcda` | **Current bot** |
+|---|---|---|
+| `bots_r4` (5–6 Miners, 13–15 Standards by t100, WEAPON/ARMOR 3 by ~147) | 6–2 (+4,272) | **7–1 (+5,627)** |
+| `techonai_r4` (relay, 6–8 Standards by t100, early CARGO/DRILL 2 & WEAPON/ARMOR 2) | 7–1 (+2,441) | **8–0 (+3,687)** |
+| `spiders_r4` (walking Miners, 18–20 Standards by t140, WEAPON/ARMOR 3) | 5–3 (+784) | 3–5 (+624) |
+| `fuckall_r4` (12 Miners + 4 Carriers, SENSOR/ARMOR 1 early) | 8–0 (+3,076) | **8–0 (+2,529)** |
+| `thetasigma_r4` (full relay, Scout, 14 Standards by t140) | 6–2 (+4,654) | **7–1 (+4,712)** |
+| `rookies_r4` (relay, Scout, early ARMOR/WEAPON 1–3) | 7–1 (+2,253) | **6–2 (+3,026)** |
+| **Total (48 games)** | 39–9 | **39–9** |
 
 ## Decisions and strategy (and why)
 
@@ -496,7 +535,8 @@ Before: our rovers hit **~9 mines per game** (60 HP each, never healed; 38 rover
 # in WSL, from this folder
 python3 tools/bench.py --vs python        # also: --vs cpp, --vs idle, --maps m04,m17
 bash tools/clone_suite_r2.sh cur          # vs round-2 replicas (13 maps x 2 seats)
-bash tools/clone_suite_r3.sh cur          # vs round-3 replicas (5 maps x 2 seats)
+bash tools/clone_suite_r3.sh cur          # round-3 clones on r688-r692 (60 games)
+bash tools/clone_suite_r4.sh cur          # round-4 clones on seeds 668135115-668135118 (48 games)
 bash tools/vs_commit.sh 6faa9b5           # head-to-head: current mybot vs an older commit (default: HEAD~1)
 python3 tools/mapgen/test_known_maps.py
 
@@ -505,6 +545,11 @@ python tools/package.py                   # -> dist/mybot.zip, checked against t
 ```
 
 ## Change log
+- **2026-12-06 (Round 4 analysis, fixes & replicas):**
+  - Diagnosed the `11–21` Round 4 replays (`Aatakavala/round4/`) and `Random_Bot` turn-105 corner death: added outnumbered non-engaging `FIGHTER` retreat in `Combat.should_flee` and home/open-exit scoring in `Combat.rally_field` ([mybot/combat.py](mybot/combat.py)), capped `AGG_MATCH_WEAPONS` by Standard count + bought early `WEAPON 1` at `n["STANDARD"] >= 4` from turn 105, added `center_ore_field` from turn 95 for idle Standards, and stationed a `min(3, n // 6)` outer picket at `station_field()` from turn 120 ([mybot/strategy.py](mybot/strategy.py)) — superseding `cadefcd`'s `HOME_GUARD_RESERVE = 2` (`29–27`, `3,877 vs 3,697` head-to-head across 28 prelim maps, `7–3` on R3 maps).
+  - Re-tested `EXPLORE_SCOUT_ON_UNKNOWN = True` and other ablations (early/reactive `ARMY_PLAN`, `CONTESTED_EARLY_FACTOR`, `counter_raiders`, seen-worker `march_field`, full-cargo center hold, `16`-worker cap, tighter worker flee guard, `ARMOR 2` at turn 135); all hurt on 56-game prelims or `clone_suite_r3.sh` and were left off.
+  - Added six Round 4 opponent replicas (`bots_r4`, `techonai_r4`, `spiders_r4`, `fuckall_r4`, `thetasigma_r4`, `rookies_r4`) in [tools/bots/clones/clone.py](tools/bots/clones/clone.py) and [tools/clone_suite_r4.sh](tools/clone_suite_r4.sh).
+  - **Benchmarks (post-final edit):** Round-3 clones **54–6 (90.0%)** (`bots` `7–3 (+1,116)`, `spiders_r3` `10–0 (+2,566)`, `fuckall` `10–0 (+4,888)`, `ganga` `10–0 (+7,412)`, `sayash` `9–1 (+6,060)`, `randombot_r3` `8–2 (+3,410)`); `clone_bots2` **10–0 (100%, avg bank `6,443 vs 1,516`)**; Round-4 clones **39–9 (81.3%)**; Round-2 clones **221–13 (94.4%)**; Python **40–0** (`8,307 vs 69`), C++ **40–0** (`6,371 vs 59`); head-to-head vs `cadefcd` **29–27 (52%, `+180` avg bank)**, vs `bb4fcda`: **29–27 (52%, `+384` avg bank)** across all 28 prelim maps and **5–3 (62%)** on Round-4 seeds (`668135115–668135118`); `dist/mybot.zip` rebuilt (18 files, 98 KB zipped).
 - **2026-12-06 (home-guard reserve & fighting-retreat test):**
   - **Tested & reverted `USE_FIGHTING_RETREAT`:** pulling outnumbered Standards on our half back to the vault turret edge improved `bots` (`4–6 → 6–4`) but lost overall (`47–13` on R3 clones; `16–40`, `2,803 vs 4,753` head-to-head vs `bb4fcda`) because it pulled Standards off mid-field raids too early.
   - **Tested & kept `HOME_GUARD_RESERVE = 2`** (`HOME_GUARD_MIN_ARMY = 10`, `HOME_GUARD_LEASH = 10`): during `attack_mode` in 1v1, keeps the 2 closest Standards leashed near our busiest field/vault instead of marching 100% away (`HOME_GUARD_RESERVE = 3` was `51–9` R3 / `29–27` vs `bb4fcda`; `2` was `53–7` R3 / `28–28` vs `bb4fcda`).

@@ -168,6 +168,52 @@ PROFILES = {
                             ("ARMOR", 3, 176), ("SENSOR", 1, 177), ("WEAPON", 1, 178), ("WEAPON", 2, 179),
                             ("WEAPON", 3, 182)],
                   army=[(180, 5), (200, 8)], attack=131, raiders=1),
+    # ---- Round 4 (unseen seeds 668135115-668135118; Aatakavala/round4/*.json) ----
+    # 3-0 vs us. 5-6 Miners, 5-7 Carriers, massive early Standard ramp (13-15 by t100, 21+ by t140),
+    # CARGO 2 & DRILL 2 before WEAPON/ARMOR 3 (~146), pushes mid & raids steadily (~111).
+    "bots_r4": dict(relay=True, econ="relay", max_miners=6, scout=False,
+                    upgrades=[("DRILL", 1, 45), ("CARGO", 1, 55), ("CARGO", 2, 74), ("ARMOR", 1, 88),
+                              ("DRILL", 2, 92), ("WEAPON", 1, 97), ("WEAPON", 2, 120), ("WEAPON", 3, 136),
+                              ("ARMOR", 2, 140), ("ARMOR", 3, 147)],
+                    army=[(1, 3), (60, 5), (80, 8), (95, 13), (110, 17), (130, 21), (160, 25)],
+                    attack=111, raid_share=0.5),
+    # 2-4 vs us (new in R4). Relay (10-14 Miners, 6-10 Carriers), 6-8 Standards at t100, 14-16 by t140,
+    # early CARGO/DRILL 2 (~71-85) and WEAPON/ARMOR 2 by ~114-126, WEAPON/ARMOR 3 by ~160.
+    "techonai_r4": dict(relay=True, econ="relay", max_miners=14, scout=False,
+                        upgrades=[("CARGO", 1, 55), ("DRILL", 1, 70), ("CARGO", 2, 85), ("DRILL", 2, 95),
+                                  ("WEAPON", 1, 105), ("ARMOR", 1, 113), ("WEAPON", 2, 116), ("ARMOR", 2, 125),
+                                  ("ARMOR", 3, 158), ("WEAPON", 3, 162), ("CARGO", 3, 168)],
+                        army=[(55, 3), (80, 5), (95, 8), (115, 12), (135, 16), (170, 20)],
+                        attack=144, raid_share=0.5),
+    # 3-0 vs us. Walking Miners (~16), DRILL/CARGO 2 by ~100, 5-6 Standards by t100 -> 18-20 by t140,
+    # WEAPON/ARMOR 1-3 cleanly (~115 -> 136 -> 158).
+    "spiders_r4": dict(relay=False, econ="miners", max_miners=16, scout=False,
+                       upgrades=[("DRILL", 1, 44), ("CARGO", 1, 49), ("DRILL", 2, 87), ("CARGO", 2, 100),
+                                 ("WEAPON", 1, 115), ("ARMOR", 1, 117), ("WEAPON", 2, 136), ("ARMOR", 2, 148),
+                                 ("WEAPON", 3, 155), ("ARMOR", 3, 161)],
+                       army=[(85, 3), (98, 6), (112, 11), (130, 17), (150, 21)], attack=148),
+    # 4-2 vs us. Miner-heavy + 4 Carriers (9-12 Miners), CARGO/DRILL/SENSOR/ARMOR 1 by ~75, WEAPON/ARMOR 3 by ~160,
+    # 10-16 Standards pushing mid from ~125.
+    "fuckall_r4": dict(relay=True, econ="miners", max_miners=12, max_carriers=4, scout=False,
+                       upgrades=[("CARGO", 1, 35), ("DRILL", 1, 54), ("SENSOR", 1, 75), ("ARMOR", 1, 77),
+                                 ("WEAPON", 1, 106), ("CARGO", 2, 125), ("WEAPON", 2, 133), ("DRILL", 2, 136),
+                                 ("ARMOR", 2, 148), ("CARGO", 3, 151), ("WEAPON", 3, 157), ("ARMOR", 3, 168)],
+                       army=[(70, 3), (98, 5), (115, 9), (135, 13), (165, 17)], attack=125, raid_share=0.4),
+    # 2-1 vs us (and identical R4 profile). Full relay (16 Miners, 11 Carriers, 1 Scout), DRILL/CARGO 2 by ~92,
+    # WEAPON/ARMOR 1 at ~107, level 2 by ~140, level 3 by ~175, crosses ~133.
+    "thetasigma_r4": dict(relay=True, econ="relay", max_miners=16, scout=True,
+                          upgrades=[("DRILL", 1, 53), ("CARGO", 1, 61), ("DRILL", 2, 82), ("CARGO", 2, 93),
+                                    ("ARMOR", 1, 106), ("WEAPON", 1, 108), ("WEAPON", 2, 137), ("ARMOR", 2, 142),
+                                    ("CARGO", 3, 153), ("WEAPON", 3, 168), ("ARMOR", 3, 178), ("SENSOR", 1, 179)],
+                          army=[(85, 3), (105, 5), (125, 10), (140, 14), (170, 18)],
+                          attack=133, raid_share=0.4),
+    # 2-0 vs us (new in R4). Relay (9-12 Miners, 6-7 Carriers, 1 Scout), upgrades ARMOR/WEAPON 1-3 early (~104->178),
+    # crosses ~128.
+    "rookies_r4": dict(relay=True, econ="relay", max_miners=11, scout=True,
+                       upgrades=[("CARGO", 1, 71), ("DRILL", 1, 91), ("ARMOR", 1, 106), ("WEAPON", 1, 112),
+                                 ("ARMOR", 2, 128), ("WEAPON", 2, 139), ("ARMOR", 3, 161), ("WEAPON", 3, 177),
+                                 ("DRILL", 2, 180), ("CARGO", 2, 190)],
+                       army=[(85, 3), (110, 6), (130, 10), (160, 14)], attack=128, raid_share=0.5),
 }
 
 UPGRADE_RESERVE = 20

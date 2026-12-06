@@ -278,10 +278,16 @@ class Combat:
         return self.p.field(goals, key=("join", e.id)) if goals else None
 
     def should_flee(self, r):
-        """Workers step away when the enemies around them out-hit our side."""
-        if r.cls == FIGHTER:
-            return False
+        """Workers step away when the enemies around them out-hit our side; an outnumbered non-engaging Standard steps back."""
         w = self.w
+        if r.cls == FIGHTER:
+            if r.id in self.attacking or r.id in self.engaging:
+                return False
+            threats = [e for e in self.enemies if w.manhattan(r.i, e.i) <= FLEE_RADIUS and self.threat_of(e) > 0]
+            if not threats:
+                return False
+            guards = [f for f in w.my_rovers if f.cls == FIGHTER and w.manhattan(r.i, f.i) <= TRUST_RADIUS]
+            return self.power(guards) < self.threat_power(threats)
         threats = [e for e in self.enemies if w.manhattan(r.i, e.i) <= FLEE_RADIUS]
         if not threats:
             return False
@@ -471,7 +477,8 @@ class Combat:
         for e in foes:
             for i in self._diamond(e.i, RALLY_DIST):
                 if w.manhattan(i, e.i) == RALLY_DIST and w.terrain[i] != rock and i not in w.mines:
-                    cells[i] = w.manhattan(i, w.home_i) // 4
+                    exits = sum(1 for _d, n in w.neighbors(i) if w.terrain[n] != rock)
+                    cells[i] = w.manhattan(i, w.home_i) + (4 if exits <= 2 else 0)
         for e in foes:                               # never wait inside anyone's reach
             for i in self._diamond(e.i, RALLY_DIST - 1):
                 cells.pop(i, None)

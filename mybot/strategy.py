@@ -100,9 +100,6 @@ LOOT_GRAB_RADIUS = 4         # max steps for Carriers / non-engaging Standards t
 EARLY_ARMOR1_TURN = 105      # buy ARMOR 1 from this turn once economy (5+ Miners) is up
 EARLY_ARMOR2_TURN = 155      # buy ARMOR 2 from this turn once we have ARMOR2_MIN_STANDARDS
 ARMOR2_MIN_STANDARDS = 12
-HOME_GUARD_RESERVE = 2       # Standards held on our half during attack_mode to defend workers (0 = off)
-HOME_GUARD_MIN_ARMY = 10     # only hold back home guards once we have at least this many Standards
-HOME_GUARD_LEASH = 10        # home guards engage enemies within this of our main field/vault
 EXPLORE_SCOUT_ON_UNKNOWN = False
 EXPLORE_SCOUT_MINERS = 6     # disabled: never delay Miners 5-7 / CARGO 1 for a Scout
 # Idle rovers get a job: a rover that did nothing for IDLE_TURNS turns without a reason (next to an enemy, a Carrier
@@ -479,6 +476,27 @@ class Strategy:
         self._front = i
         return i
 
+    def center_ore_field(self, avoid):
+        """Idle Standards mine contested / central fields from turn 95 so we contest and harvest mid-map ore early."""
+        w = self.w
+        if getattr(self, "_cof_turn", None) == w.turn:
+            return self._cof
+        self._cof_turn, self._cof = w.turn, None
+        rock = ord("#")
+        tr = w.cfg["turret_range"]
+        others = [w.idx(*v) for q, v in w.vaults.items() if q != w.me]
+        goals = []
+        for f in self.econ.fields:
+            if f.total <= 0 or not (f.contested or abs(f.dist - f.enemy_d) <= 4):
+                continue
+            for c in f.cells:
+                if (w.ore[c] >= MIN_ORE and w.terrain[c] != rock and c not in w.mines
+                        and c not in avoid and all(w.manhattan(c, v) > tr + 1 for v in others)):
+                    goals.append(c)
+        if goals:
+            self._cof = self.p.field(goals, key=("center-ore", len(goals)))
+        return self._cof
+
     def army_ore_field(self, avoid):
         """Mining army: ore on our half within ARMY_MINE_RADIUS of one of our Miners (else anywhere on our half)."""
         w = self.w
@@ -577,7 +595,8 @@ class Strategy:
             if not o.upgrade("SENSOR"):
                 return                              # save for it: these maps have twice the mines
         if AGG_MATCH_WEAPONS and n["MINER"] >= MATCH_MIN_MINERS:
-            behind = [u for u in ("WEAPON", "ARMOR") if w.levels[u] < self.enemy_level(u)]
+            max_match = 1 if n["STANDARD"] < 6 else (2 if n["STANDARD"] < 10 else w.cfg["max_level"])
+            behind = [u for u in ("WEAPON", "ARMOR") if w.levels[u] < min(max_match, self.enemy_level(u))]
             if behind:
                 if not o.upgrade(behind[0]):
                     return                          # save: matching their weapons comes before more Standards
@@ -585,6 +604,9 @@ class Strategy:
                 and w.turn >= EARLY_ARMOR1_TURN):
             if not o.upgrade("ARMOR"):
                 return                              # +40% HP across all rovers once economy is up (150 ore)
+        if w.levels["WEAPON"] == 0 and n["STANDARD"] >= 4 and w.turn >= EARLY_ARMOR1_TURN:
+            if not o.upgrade("WEAPON"):
+                return                              # +50% Standard attack once 4+ Standards are out (150 ore)
         if w.levels["ARMOR"] < 2 and w.turn >= EARLY_ARMOR2_TURN and n["STANDARD"] >= ARMOR2_MIN_STANDARDS:
             if not o.upgrade("ARMOR"):
                 return                              # second HP upgrade (300 ore)
@@ -897,26 +919,25 @@ class Strategy:
                 portal_explorer = min(cands, key=lambda r: (unk_portal_field[r.i], r.id)).id
         escorting = self.escorts.assign if USE_ESCORTS and USE_RELAY else {}
         ringing = self.ring.assign if USE_RING else {}
-        home_guards = set()
-        if HOME_GUARD_RESERVE > 0 and AGGRESSIVE and c.attack_mode and not self.ffa:
-            fighters = [r for r in w.my_rovers if r.cls == FIGHTER and o.free(r)
-                        and r.id not in escorting and r.id not in ringing]
-            if len(fighters) >= HOME_GUARD_MIN_ARMY:
-                fighters.sort(key=lambda r: (w.manhattan(r.i, w.home_i), r.id))
-                home_guards = {r.id for r in fighters[:HOME_GUARD_RESERVE]}
+        picket = set()
+        if not self.ffa and w.turn >= 120:
+            our_f = [r for r in w.my_rovers if r.cls == FIGHTER]
+            st = self.station() if len(our_f) >= 10 else None
+            if st is not None:
+                cands = [r for r in our_f if o.free(r) and r.id not in escorting and r.id not in ringing
+                         and r.id != portal_explorer and r.cargo < w.cap(r) * STANDARD_LOOT_FRAC]
+                cands.sort(key=lambda r: (w.manhattan(r.i, st), r.id))
+                picket = {r.id for r in cands[:min(3, len(our_f) // 6)]}
         away_field = p.field([i for i in range(w.N) if i != w.home_i and w.terrain[i] != rock], key="off-vault")
         if USE_GROUP_HUNT:
             orphans = self.escorts.orphans if USE_ESCORTS else {}
             striking = self.offense.members() if USE_OFFENSE else set()
             hunters = [r for r in w.my_rovers if r.cls == FIGHTER and o.free(r) and r.id not in striking
-                       and (r.id in escorting or r.id in ringing or r.id in orphans or r.id in home_guards
+                       and (r.id in escorting or r.id in ringing or r.id in orphans
                             or r.cargo < w.cap(r) * STANDARD_LOOT_FRAC
                             or any(w.manhattan(r.i, e.i) <= LOADED_FIGHT_RADIUS for e in w.enemies))]
             leash = dict(self.escorts.leash()) if escorting else {}
             leash.update(self.ring.leash() if ringing else {})
-            if home_guards:
-                anchor = self.station() or w.home_i
-                leash.update({g: (anchor, HOME_GUARD_LEASH) for g in home_guards})
             leash.update({g: (cell, 8) for g, (_t, cell) in orphans.items()})   # hunt around where its Miner died
             hunt_plan = c.plan_hunt(hunters, leash, urgent=set(orphans))
             self.mark('fields+hunt')
@@ -967,7 +988,7 @@ class Strategy:
                 if not stepped and unk_portal_field[r.i] > 0:
                     wants.append((r, unk_portal_field, {"priority": 1}))
                 continue                            # discover unknown portal on our half
-            if USE_IDLE_JOBS and self.idle.get(r.id, 0) >= IDLE_TURNS and r.id not in home_guards:
+            if USE_IDLE_JOBS and self.idle.get(r.id, 0) >= IDLE_TURNS:
                 jf = self.idle_job(r, home_field, ore_field) if r.id not in self.combat.engaging else None
                 if jf is not None and jf[r.i] > 0 and jf[r.i] < (1 << 29):
                     wants.append((r, jf, {"priority": 0, "handoff": jf is home_field and r.cargo > 0}))
@@ -1011,8 +1032,15 @@ class Strategy:
                 lf = loot_field_safe if (loot_field_safe is not None and loot_field_safe[r.i] <= LOOT_GRAB_RADIUS) else loot_field_all
                 wants.append((r, lf, {"priority": 1}))
                 continue                            # grab dropped loot before enemy picks it up
+            if r.id in picket and r.cargo < w.cap(r) * STANDARD_LOOT_FRAC:
+                sf = self.station_field()
+                if sf is not None and sf[r.i] < (1 << 29):
+                    if sf[r.i] > 0:
+                        wants.append((r, sf, {"priority": 0}))
+                    why[r.id] = "picket"
+                    continue
             if ((c.attack_mode or c.attack_owner is not None) and r.cls == FIGHTER and r.id not in escorting
-                    and r.id not in ringing and r.id not in home_guards
+                    and r.id not in ringing
                     and (r.cargo < w.cap(r) * STANDARD_LOOT_FRAC or fight_nearby)):
                 mf = self.march_field()             # attack phase and no target for it: march on the enemy
                 if mf is not None and mf[r.i] > 0 and mf[r.i] < (1 << 29):
@@ -1120,6 +1148,9 @@ class Strategy:
                         continue
                 af = self.army_ore_field(start_cells | unsafe)
                 field = self.decide(o, r, home_field, af if af is not None else ore_field)
+            elif not self.ffa and r.cls == FIGHTER and w.turn >= 95 and not c.attack_mode and c.attack_owner is None:
+                cf = self.center_ore_field(start_cells | unsafe)
+                field = self.decide(o, r, home_field, cf if cf is not None else ore_field)
             else:
                 field = self.decide(o, r, home_field, ore_field)
             if r.i == w.home_i and (field is None or not o.free(r)):
